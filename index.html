@@ -52,7 +52,7 @@
       padding: 12px 20px;
     }
     .topbar-inner {
-      max-width: 840px;
+      max-width: 860px;
       margin: 0 auto;
     }
     .topbar-row {
@@ -85,9 +85,16 @@
       color: var(--text-dim);
       display: flex;
       gap: 14px;
+      align-items: center;
     }
-    .telemetry strong {
-      color: var(--text);
+    .telemetry strong { color: var(--text); }
+    .save-pill {
+      font-size: 0.72rem;
+      color: var(--right);
+      background: var(--right-bg);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 2px 8px;
+      border-radius: 99px;
     }
 
     /* Section Stepper Pills */
@@ -116,10 +123,7 @@
       justify-content: center;
       transition: all 0.16s ease;
     }
-    .step-pill:hover {
-      border-color: var(--border-hover);
-      color: var(--text);
-    }
+    .step-pill:hover { border-color: var(--border-hover); color: var(--text); }
     .step-pill.active {
       border-color: var(--accent);
       background: var(--accent-dim);
@@ -132,7 +136,7 @@
     }
 
     .container {
-      max-width: 840px;
+      max-width: 860px;
       margin: 28px auto 0;
       padding: 0 16px;
     }
@@ -169,7 +173,7 @@
     .intro-sub {
       color: var(--text-dim);
       margin: 0 0 24px;
-      max-width: 62ch;
+      max-width: 64ch;
       font-size: 0.96rem;
     }
     .meta-strip {
@@ -322,9 +326,7 @@
       background: #1d232d;
       transform: translateX(3px);
     }
-    .choice:active:not(.locked) {
-      transform: scale(0.992);
-    }
+    .choice:active:not(.locked) { transform: scale(0.992); }
     .choice.picked:not(.locked) {
       border-color: var(--accent);
       background: var(--accent-dim);
@@ -336,7 +338,6 @@
       height: 16px;
       cursor: pointer;
     }
-
     .choice.ans-right {
       border-color: var(--right) !important;
       background: var(--right-bg) !important;
@@ -350,56 +351,131 @@
       text-decoration: line-through;
     }
 
-    /* Matching Grid */
-    .grid-scroll {
-      overflow-x: auto;
+    /* Drag & Drop Association UI */
+    .dnd-hint {
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+    .dnd-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 52px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border-hover);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .dnd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: grab;
+      user-select: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .dnd-chip:hover:not(.locked) {
+      border-color: var(--accent);
+      background: #1d232d;
+    }
+    .dnd-chip:active:not(.locked) { cursor: grabbing; transform: scale(0.98); }
+    .dnd-chip.selected-chip {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent-text);
+      box-shadow: 0 0 0 2px var(--accent-dim);
+    }
+    .dnd-grip {
+      font-family: var(--mono);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+    .dnd-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dnd-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--surface);
+      padding: 10px 12px;
     }
-    table.grid-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 560px;
-      font-size: 0.88rem;
+    @media (max-width: 640px) {
+      .dnd-row { grid-template-columns: 1fr; }
     }
-    table.grid-table th {
+    .dnd-prompt {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .dnd-slot {
+      min-height: 44px;
+      border: 1.5px dashed var(--border-hover);
+      border-radius: 8px;
       background: var(--bg);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
       color: var(--text-dim);
-      font-weight: 600;
-      padding: 11px 10px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
-    table.grid-table th:first-child {
-      text-align: left;
-      padding-left: 14px;
-    }
-    table.grid-table td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-    }
-    table.grid-table tr:last-child td { border-bottom: none; }
-    table.grid-table td:first-child {
-      text-align: left;
-      font-weight: 600;
-      padding-left: 14px;
-      width: 34%;
-    }
-    table.grid-table tr.row-ok td { background: var(--right-bg); }
-    table.grid-table tr.row-bad td { background: var(--wrong-bg); }
-    table.grid-table input[type="radio"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
+      transition: border-color 0.15s, background 0.15s;
       cursor: pointer;
     }
-    .row-note {
-      display: block;
+    .dnd-slot.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .dnd-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+      color: var(--text);
+    }
+    .dnd-slot.slot-ok {
+      border-style: solid;
+      border-color: var(--right);
+      background: var(--right-bg);
+      color: #6ee7b7;
+    }
+    .dnd-slot.slot-bad {
+      border-style: solid;
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #fda4af;
+    }
+    .slot-clear {
       font-family: var(--mono);
-      font-size: 0.74rem;
-      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .slot-clear:hover { color: var(--wrong); border-color: var(--wrong); }
+    .dnd-correction {
+      grid-column: 1 / -1;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--right);
+      padding-top: 4px;
     }
 
     .result-tag {
@@ -444,24 +520,17 @@
     button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #0b0d10;
-    }
+    .btn-primary { background: var(--accent); color: #0b0d10; }
     .btn-primary:hover:not(:disabled) { background: #fbbf24; }
 
-    .btn-ghost {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
     .btn-ghost:hover:not(:disabled) { border-color: var(--border-hover); background: #222834; }
 
-    .btn-emerald {
-      background: var(--right);
-      color: #052e16;
-    }
+    .btn-emerald { background: var(--right); color: #052e16; }
     .btn-emerald:hover:not(:disabled) { background: #34d399; }
+
+    .btn-danger { background: transparent; color: var(--wrong); border-color: rgba(244, 63, 94, 0.35); }
+    .btn-danger:hover:not(:disabled) { background: var(--wrong-bg); }
 
     /* Final Summary Grid */
     .summary-list {
@@ -477,10 +546,81 @@
       padding: 12px 14px;
       font-size: 0.86rem;
     }
-    .sum-cell strong {
-      font-family: var(--mono);
-      color: var(--text);
+    .sum-cell strong { font-family: var(--mono); color: var(--text); }
+
+    /* Full Question-by-Question Overview on Summary */
+    .overview-box {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
     }
+    .overview-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .overview-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-tab {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .filter-tab.active {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      background: var(--accent-dim);
+    }
+    .ov-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .ov-item.ov-right { border-left-color: var(--right); }
+    .ov-item.ov-wrong { border-left-color: var(--wrong); }
+    .ov-item.ov-ungraded { border-left-color: var(--text-dim); }
+    .ov-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .ov-badge {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .ov-badge.ok { background: var(--right-bg); color: var(--right); }
+    .ov-badge.bad { background: var(--wrong-bg); color: var(--wrong); }
+    .ov-badge.na { background: var(--bg); color: var(--text-dim); }
+    .ov-detail {
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+    .ov-detail span.ans-val { color: var(--text); }
+    .ov-detail span.key-val { color: #6ee7b7; font-weight: 600; }
 
     /* Toast */
     .toast {
@@ -504,8 +644,8 @@
 
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .topbar, button, .toast { display: none !important; }
-      .panel, .q-card, .sum-cell { background: #fff; color: #000; border: 1px solid #ccc; box-shadow: none; }
+      .topbar, button, .toast, .filter-tabs { display: none !important; }
+      .panel, .q-card, .sum-cell, .ov-item { background: #fff; color: #000; border: 1px solid #ccc; box-shadow: none; }
     }
   </style>
 </head>
@@ -518,8 +658,9 @@
     <div class="topbar-row">
       <div class="brand"><span class="brand-dot"></span> FINLIT // PRACTICE</div>
       <div class="telemetry">
+        <span class="save-pill" id="save-indicator">AUTO-SAVED</span>
         <span>GRADED: <strong id="hud-count">0/9</strong></span>
-        <span>SCORE: <strong id="hud-score">0/90 (0%)</strong></span>
+        <span>SCORE: <strong id="hud-score">0/98 (0%)</strong></span>
       </div>
     </div>
     <div class="stepper" id="stepper"></div>
@@ -531,6 +672,7 @@
 <script>
   // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
   const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby8T4xNXxmiNgzf611iKRcnEst3SLSbj3e_GNSXAce8lVsNFDlTowsnUyv3Vio4eDAkoQ/exec";
+  const STORAGE_KEY = "finlit_quiz_progress_v2";
 
   const quizSections = [
     {
@@ -924,8 +1066,8 @@
           correct: [0, 1, 2]
         },
         {
-          id: "q35", type: "grid", points: 4,
-          text: "35. Match each financial government/vocabulary term to its correct definition:",
+          id: "q35", type: "dnd", points: 4,
+          text: "35. Association: Drag each definition into the matching financial term slot:",
           rows: [
             "Federal Government Portion (OSAP)",
             "Provincial Government Portion (OSAP)",
@@ -974,8 +1116,8 @@
           correct: [1]
         },
         {
-          id: "q39", type: "grid", points: 5,
-          text: "39. Place the 5 Budgeting Steps in their correct order:",
+          id: "q39", type: "dnd", points: 5,
+          text: "39. Association: Drag each step number (Step 1 – Step 5) to match the 5 Budgeting Steps:",
           rows: [
             "Acknowledge stress; financial choices fit you",
             "Track spending & separate Needs vs. Wants",
@@ -1057,6 +1199,23 @@
             "She contacted the Prime Minister at Parliament Hill"
           ],
           correct: [2]
+        },
+        {
+          id: "q81", type: "dnd", points: 4,
+          text: "81. Association: Drag each primary responsibility to the matching level of Canadian government:",
+          rows: [
+            "Federal Government",
+            "Provincial Government",
+            "Municipal Government",
+            "Indigenous Governance"
+          ],
+          columns: [
+            "Hospitals, healthcare, & provincial education",
+            "National defence, currency, & passports",
+            "Land & resource stewardship for First Nations, Inuit, & Métis",
+            "Local transit, garbage collection, & parks"
+          ],
+          correctGrid: [1, 0, 3, 2]
         }
       ]
     },
@@ -1305,6 +1464,23 @@
           correct: [2]
         },
         {
+          id: "q82", type: "dnd", points: 4,
+          text: "82. Association: Drag each description to match the Canadian savings/investment vehicle:",
+          rows: [
+            "TFSA",
+            "RRSP",
+            "RESP",
+            "GIC"
+          ],
+          columns: [
+            "Tax-deferred retirement savings account",
+            "Locked-in investment guaranteeing principal plus fixed interest",
+            "Tax-free investment growth and tax-free withdrawals at any time",
+            "Registered account for a child's postsecondary education"
+          ],
+          correctGrid: [2, 0, 3, 1]
+        },
+        {
           id: "q67", type: "mc", points: 1,
           text: "67. What major rule applies when borrowing money using a line of credit compared to a standard credit card grace period?",
           options: [
@@ -1471,15 +1647,73 @@
   let currentView = -1;
   let studentName = "";
   let sheetLogged = false;
-
-  const answers = {};
-  const sectionState = quizSections.map(sec => ({
+  let showOverview = false;
+  let overviewFilter = "all"; // "all" | "wrong" | "right"
+  let answers = {};
+  let sectionState = quizSections.map(sec => ({
     graded: false,
     earned: 0,
     possible: sec.questions.reduce((s, q) => s + q.points, 0),
     results: {}
   }));
   const totalPossible = sectionState.reduce((s, x) => s + x.possible, 0);
+
+  // Active drag/tap state for Association questions
+  let draggedChip = null; // { qId, colIdx }
+  let selectedChip = null; // { qId, colIdx } for click/tap-to-place accessibility
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (typeof saved.currentView === "number") currentView = saved.currentView;
+      if (typeof saved.studentName === "string") studentName = saved.studentName;
+      if (typeof saved.sheetLogged === "boolean") sheetLogged = saved.sheetLogged;
+      if (typeof saved.showOverview === "boolean") showOverview = saved.showOverview;
+      if (saved.answers && typeof saved.answers === "object") answers = saved.answers;
+      if (Array.isArray(saved.sectionState) && saved.sectionState.length === quizSections.length) {
+        sectionState = saved.sectionState;
+      }
+    } catch (e) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        currentView,
+        studentName,
+        sheetLogged,
+        showOverview,
+        answers,
+        sectionState
+      }));
+      const pill = document.getElementById("save-indicator");
+      if (pill) {
+        pill.textContent = "SAVED";
+        setTimeout(() => { pill.textContent = "AUTO-SAVED"; }, 900);
+      }
+    } catch (e) {}
+  }
+
+  function resetAllProgress() {
+    if (!confirm("Are you sure you want to clear all saved answers and start over?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    currentView = -1;
+    studentName = "";
+    sheetLogged = false;
+    showOverview = false;
+    overviewFilter = "all";
+    answers = {};
+    sectionState = quizSections.map(sec => ({
+      graded: false,
+      earned: 0,
+      possible: sec.questions.reduce((s, q) => s + q.points, 0),
+      results: {}
+    }));
+    toast("All progress cleared.");
+    render();
+  }
 
   function toast(msg) {
     const el = document.getElementById("toast");
@@ -1507,6 +1741,11 @@
     stepper.innerHTML = pills;
   }
 
+  function handleNameInput(val) {
+    studentName = val.trim();
+    saveProgress();
+  }
+
   function goView(idx) {
     if (currentView === -1 && idx >= 0) {
       const inp = document.getElementById("studentNameInput");
@@ -1517,7 +1756,9 @@
         return;
       }
     }
+    selectedChip = null;
     currentView = idx;
+    saveProgress();
     window.scrollTo({ top: 0, behavior: "smooth" });
     render();
   }
@@ -1531,6 +1772,7 @@
       else prev.delete(optIdx);
       answers[qId] = Array.from(prev);
     }
+    saveProgress();
     const labels = document.querySelectorAll(`[data-q="${qId}"]`);
     labels.forEach(lbl => {
       const idx = Number(lbl.dataset.opt);
@@ -1539,13 +1781,68 @@
     });
   }
 
-  function recordGrid(qId, rowIdx, colIdx, totalRows) {
-    if (!answers[qId]) answers[qId] = Array(totalRows).fill(null);
-    answers[qId][rowIdx] = colIdx;
+  // Drag & Drop + Tap-to-Place Handlers for Association Questions
+  function onChipDragStart(e, qId, colIdx) {
+    draggedChip = { qId, colIdx };
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", JSON.stringify({ qId, colIdx }));
   }
 
-  // Single unified button handler: grades first, then advances on the second click
-function handlePrimaryAction(sIdx) {
+  function onSlotDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add("drag-over");
+  }
+
+  function onSlotDragLeave(e) {
+    e.currentTarget.classList.remove("drag-over");
+  }
+
+  function onSlotDrop(e, qId, rowIdx, totalRows) {
+    e.preventDefault();
+    e.currentTarget.classList.remove("drag-over");
+    let payload = draggedChip;
+    if (!payload) {
+      try { payload = JSON.parse(e.dataTransfer.getData("text/plain")); } catch (err) {}
+    }
+    if (!payload || payload.qId !== qId) return;
+    assignDndSlot(qId, rowIdx, payload.colIdx, totalRows);
+    draggedChip = null;
+  }
+
+  function onChipClick(qId, colIdx) {
+    if (selectedChip && selectedChip.qId === qId && selectedChip.colIdx === colIdx) {
+      selectedChip = null;
+    } else {
+      selectedChip = { qId, colIdx };
+    }
+    render();
+  }
+
+  function onSlotClick(qId, rowIdx, totalRows) {
+    if (selectedChip && selectedChip.qId === qId) {
+      assignDndSlot(qId, rowIdx, selectedChip.colIdx, totalRows);
+      selectedChip = null;
+    }
+  }
+
+  function assignDndSlot(qId, rowIdx, colIdx, totalRows) {
+    if (!answers[qId]) answers[qId] = Array(totalRows).fill(null);
+    // Remove colIdx if already used in another row so each item maps 1-to-1
+    answers[qId] = answers[qId].map(v => (v === colIdx ? null : v));
+    answers[qId][rowIdx] = colIdx;
+    saveProgress();
+    render();
+  }
+
+  function clearDndSlot(e, qId, rowIdx, totalRows) {
+    e.stopPropagation();
+    if (!answers[qId]) answers[qId] = Array(totalRows).fill(null);
+    answers[qId][rowIdx] = null;
+    saveProgress();
+    render();
+  }
+
+  function handlePrimaryAction(sIdx) {
     const st = sectionState[sIdx];
     if (st.graded) {
       goView(sIdx + 1);
@@ -1554,21 +1851,15 @@ function handlePrimaryAction(sIdx) {
 
     const sec = quizSections[sIdx];
 
-    // Read directly from checked DOM inputs so visually selected answers always register
+    // Validate all questions answered
     for (const q of sec.questions) {
-      if (q.type === "grid") {
-        const rowSelections = [];
-        for (let r = 0; r < q.rows.length; r++) {
-          const checkedEl = document.querySelector(`input[name="${q.id}_r${r}"]:checked`);
-          if (!checkedEl) {
-            toast(`Complete all rows in Question ${q.id.replace("q", "")} before grading.`);
-            document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-          }
-          const tdIndex = Array.from(checkedEl.closest("tr").querySelectorAll("input[type='radio']")).indexOf(checkedEl);
-          rowSelections.push(tdIndex);
+      if (q.type === "dnd") {
+        const arr = answers[q.id] || [];
+        if (arr.length < q.rows.length || arr.some(v => v === null || v === undefined)) {
+          toast(`Match all items in Question ${q.id.replace("q", "")} before grading.`);
+          document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
         }
-        answers[q.id] = rowSelections;
       } else {
         const checkedEls = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`));
         if (checkedEls.length === 0) {
@@ -1583,7 +1874,7 @@ function handlePrimaryAction(sIdx) {
 
     let earned = 0;
     sec.questions.forEach(q => {
-      if (q.type === "grid") {
+      if (q.type === "dnd") {
         const chosenRows = answers[q.id];
         let rowHits = 0;
         const rowCorrectMap = chosenRows.map((col, rIdx) => {
@@ -1608,8 +1899,78 @@ function handlePrimaryAction(sIdx) {
 
     st.graded = true;
     st.earned = earned;
+    saveProgress();
     toast(`Section 0${sIdx + 1} graded: ${earned}/${st.possible} — Click Next to continue`);
     render();
+  }
+
+  function setOverviewFilter(f) {
+    overviewFilter = f;
+    render();
+  }
+
+  function renderFullOverviewHTML() {
+    let items = [];
+    quizSections.forEach((sec, sIdx) => {
+      const st = sectionState[sIdx];
+      sec.questions.forEach(q => {
+        const res = st.results[q.id];
+        const status = !st.graded ? "ungraded" : (res.correct ? "right" : "wrong");
+        if (overviewFilter === "wrong" && status !== "wrong") return;
+        if (overviewFilter === "right" && status !== "right") return;
+
+        let studentAnsText = "Not answered yet";
+        let correctAnsText = "";
+
+        if (q.type === "dnd") {
+          const chosen = answers[q.id] || [];
+          studentAnsText = q.rows.map((r, i) => {
+            const cIdx = chosen[i];
+            const val = (cIdx !== null && cIdx !== undefined) ? q.columns[cIdx] : "—";
+            return `${r} → ${val}`;
+          }).join(" | ");
+
+          correctAnsText = q.rows.map((r, i) => `${r} → ${q.columns[q.correctGrid[i]]}`).join(" | ");
+        } else {
+          const chosen = answers[q.id] || [];
+          if (chosen.length > 0) {
+            studentAnsText = chosen.map(i => q.options[i]).join("; ");
+          }
+          correctAnsText = q.correct.map(i => q.options[i]).join("; ");
+        }
+
+        const badgeHTML = !st.graded
+          ? `<span class="ov-badge na">UNGRADED</span>`
+          : (res.correct
+              ? `<span class="ov-badge ok">✓ RIGHT (${res.earned}/${q.points})</span>`
+              : `<span class="ov-badge bad">✗ WRONG (${res.earned}/${q.points})</span>`);
+
+        items.push(`
+          <div class="ov-item ov-${status}">
+            <div class="ov-top">
+              <span>${q.text}</span>
+              ${badgeHTML}
+            </div>
+            <div class="ov-detail">Your answer: <span class="ans-val">${studentAnsText}</span></div>
+            ${status === "wrong" ? `<div class="ov-detail">Correct answer: <span class="key-val">${correctAnsText}</span></div>` : ""}
+          </div>
+        `);
+      });
+    });
+
+    return `
+      <div class="overview-box" id="full-overview">
+        <div class="overview-header">
+          <h3>Question-by-Question Review</h3>
+          <div class="filter-tabs">
+            <button class="filter-tab ${overviewFilter === 'all' ? 'active' : ''}" onclick="setOverviewFilter('all')">All (82)</button>
+            <button class="filter-tab ${overviewFilter === 'wrong' ? 'active' : ''}" onclick="setOverviewFilter('wrong')">Missed</button>
+            <button class="filter-tab ${overviewFilter === 'right' ? 'active' : ''}" onclick="setOverviewFilter('right')">Correct</button>
+          </div>
+        </div>
+        ${items.length ? items.join("") : `<div style="color:var(--text-dim); font-size:0.9rem;">No questions match this filter.</div>`}
+      </div>
+    `;
   }
 
   function render() {
@@ -1618,23 +1979,24 @@ function handlePrimaryAction(sIdx) {
 
     // 1. INTRO SCREEN
     if (currentView === -1) {
+      const hasSaved = Object.keys(answers).length > 0 || sectionState.some(s => s.graded);
       stage.innerHTML = `
         <div class="panel">
           <div class="intro-kicker">Personal Finance // Practice Exam</div>
           <h1>Financial Literacy Assessment</h1>
-          <p class="intro-sub">Work through each section one at a time. Click <strong>Grade Section</strong> at the bottom to check your answers, then click again to advance.</p>
+          <p class="intro-sub">Your progress saves automatically in this browser. Work through each section one at a time—click <strong>Grade Section</strong> to check your answers, then click again to advance.</p>
           <div class="meta-strip">
             <div class="meta-box"><span>Sections</span><strong>09</strong></div>
-            <div class="meta-box"><span>Questions</span><strong>80</strong></div>
-            <div class="meta-box"><span>Total Points</span><strong>90</strong></div>
+            <div class="meta-box"><span>Questions</span><strong>82</strong></div>
+            <div class="meta-box"><span>Total Points</span><strong>98</strong></div>
           </div>
           <div class="name-field">
             <label for="studentNameInput">STUDENT FULL NAME</label>
-            <input type="text" id="studentNameInput" value="${studentName.replace(/"/g, '"')}" placeholder="First and Last Name" />
+            <input type="text" id="studentNameInput" value="${studentName.replace(/"/g, '"')}" oninput="handleNameInput(this.value)" placeholder="First and Last Name" />
           </div>
           <div class="nav-bar" style="border-top:none; padding-top:0; margin-top:0;">
-            <span></span>
-            <button class="btn-primary" onclick="goView(0)">Begin Section 01 →</button>
+            <div>${hasSaved ? `<button class="btn-danger" onclick="resetAllProgress()">Reset Saved Progress</button>` : ""}</div>
+            <button class="btn-primary" onclick="goView(0)">${hasSaved ? "Resume Section 01 →" : "Begin Section 01 →"}</button>
           </div>
         </div>
       `;
@@ -1649,6 +2011,8 @@ function handlePrimaryAction(sIdx) {
 
       if (allGraded && !sheetLogged) {
         sheetLogged = true;
+        showOverview = true;
+        saveProgress();
         setTimeout(() => sendToSheet(true), 250);
       }
 
@@ -1679,13 +2043,18 @@ function handlePrimaryAction(sIdx) {
           </div>
 
           <div class="nav-bar">
-            <button class="btn-ghost" onclick="goView(${quizSections.length - 1})">← Back to Section 09</button>
+            <div class="nav-group">
+              <button class="btn-ghost" onclick="goView(${quizSections.length - 1})">← Back to Section 09</button>
+              <button class="btn-danger" onclick="resetAllProgress()">Start Over</button>
+            </div>
             <div class="nav-group">
               <button class="btn-ghost" onclick="window.print()">Print / Save PDF</button>
-              <button class="btn-emerald" id="btn-send-sheet" onclick="sendToSheet(false)">Send Score to Teacher</button>
+              <button class="btn-emerald" id="btn-send-sheet" onclick="sendToSheet(false)">${sheetLogged ? "✓ Sent to Teacher" : "Send Score to Teacher"}</button>
             </div>
           </div>
           <div id="sheet-msg" style="margin-top:14px; font-family:var(--mono); font-size:0.84rem; color:var(--text-dim);"></div>
+
+          ${showOverview ? renderFullOverviewHTML() : ""}
         </div>
       `;
       return;
@@ -1700,51 +2069,63 @@ function handlePrimaryAction(sIdx) {
       const res = st.results[q.id];
       const cardClass = st.graded ? (res.correct ? "is-right" : "is-wrong") : "";
 
-      if (q.type === "grid") {
-        const chosenRows = answers[q.id] || [];
+      if (q.type === "dnd") {
+        const chosenRows = answers[q.id] || Array(q.rows.length).fill(null);
+        const placedSet = new Set(chosenRows.filter(v => v !== null && v !== undefined));
+
+        const bankChipsHTML = q.columns.map((colText, cIdx) => {
+          if (placedSet.has(cIdx)) return "";
+          const isSel = selectedChip && selectedChip.qId === q.id && selectedChip.colIdx === cIdx;
+          return `
+            <div class="dnd-chip ${isSel ? 'selected-chip' : ''} ${st.graded ? 'locked' : ''}"
+                 draggable="${!st.graded}"
+                 ondragstart="onChipDragStart(event, '${q.id}', ${cIdx})"
+                 onclick="${st.graded ? '' : `onChipClick('${q.id}', ${cIdx})`}">
+              <span class="dnd-grip">⋮⋮</span>
+              <span>${colText}</span>
+            </div>
+          `;
+        }).join("");
+
+        const rowsHTML = q.rows.map((rText, rIdx) => {
+          const placedCol = chosenRows[rIdx];
+          const hasItem = placedCol !== null && placedCol !== undefined;
+          let slotCls = hasItem ? "filled" : "";
+          let correctionHTML = "";
+
+          if (st.graded) {
+            const ok = res.rowCorrectMap[rIdx];
+            slotCls = ok ? "slot-ok" : "slot-bad";
+            if (!ok) {
+              correctionHTML = `<div class="dnd-correction">✓ Correct match: ${q.columns[q.correctGrid[rIdx]]}</div>`;
+            }
+          }
+
+          return `
+            <div class="dnd-row">
+              <div class="dnd-prompt">${rText}</div>
+              <div class="dnd-slot ${slotCls}"
+                   ondragover="${st.graded ? '' : 'onSlotDragOver(event)'}"
+                   ondragleave="${st.graded ? '' : 'onSlotDragLeave(event)'}"
+                   ondrop="${st.graded ? '' : `onSlotDrop(event, '${q.id}', ${rIdx}, ${q.rows.length})`}"
+                   onclick="${st.graded ? '' : `onSlotClick('${q.id}', ${rIdx}, ${q.rows.length})`}">
+                <span>${hasItem ? q.columns[placedCol] : "Drop answer here (or tap chip, then tap slot)"}</span>
+                ${(hasItem && !st.graded) ? `<button type="button" class="slot-clear" onclick="clearDndSlot(event, '${q.id}', ${rIdx}, ${q.rows.length})">✕</button>` : ""}
+              </div>
+              ${correctionHTML}
+            </div>
+          `;
+        }).join("");
+
         return `
           <div class="q-card ${cardClass}" id="card-${q.id}">
             <div class="q-top">
               <span>${q.text}</span>
               <span class="q-tag">${q.points} PTS</span>
             </div>
-            <div class="grid-scroll">
-              <table class="grid-table">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    ${q.columns.map(c => `<th>${c}</th>`).join("")}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${q.rows.map((rText, rIdx) => {
-                    let rowCls = "";
-                    let note = "";
-                    if (st.graded) {
-                      const ok = res.rowCorrectMap[rIdx];
-                      rowCls = ok ? "row-ok" : "row-bad";
-                      note = ok
-                        ? `<span class="row-note" style="color:var(--right);">✓ MATCHED</span>`
-                        : `<span class="row-note" style="color:var(--wrong);">✗ ${q.columns[q.correctGrid[rIdx]]}</span>`;
-                    }
-                    return `
-                      <tr class="${rowCls}">
-                        <td>${rText}${note}</td>
-                        ${q.columns.map((_, cIdx) => `
-                          <td>
-                            <input type="radio"
-                              name="${q.id}_r${rIdx}"
-                              ${chosenRows[rIdx] === cIdx ? "checked" : ""}
-                              ${st.graded ? "disabled" : ""}
-                              onchange="recordGrid('${q.id}', ${rIdx}, ${cIdx}, ${q.rows.length})" />
-                          </td>
-                        `).join("")}
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>
+            ${!st.graded ? `<div class="dnd-hint">DRAG & DROP (OR TAP TO SELECT, THEN TAP TARGET SLOT)</div>` : ""}
+            ${!st.graded ? `<div class="dnd-bank">${bankChipsHTML || '<span style="color:var(--text-dim); font-size:0.84rem;">All items placed</span>'}</div>` : ""}
+            <div class="dnd-rows">${rowsHTML}</div>
             ${st.graded ? `<span class="result-tag ${res.correct ? 'ok' : 'bad'}">${res.earned}/${q.points} PTS</span>` : ""}
           </div>
         `;
@@ -1785,7 +2166,6 @@ function handlePrimaryAction(sIdx) {
       `;
     }).join("");
 
-    // Single action button label & styling switches after grading
     const actionBtnLabel = !st.graded
       ? "Grade Section"
       : (sIdx < quizSections.length - 1 ? `Next: Section 0${sIdx + 2} →` : `View Final Summary →`);
@@ -1812,6 +2192,11 @@ function handlePrimaryAction(sIdx) {
   }
 
   function sendToSheet(isAuto) {
+    // Always reveal the full question-by-question overview when sending to teacher
+    showOverview = true;
+    saveProgress();
+    render();
+
     const msgEl = document.getElementById("sheet-msg");
     if (!studentName) {
       toast("Enter your name on the start screen first.");
@@ -1819,7 +2204,7 @@ function handlePrimaryAction(sIdx) {
       return;
     }
     if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes("PASTE_YOUR_GOOGLE")) {
-      if (msgEl) msgEl.textContent = "Google Sheet webhook URL not set yet.";
+      if (msgEl) msgEl.textContent = "Overview unlocked below. (Google Sheet webhook URL not configured yet.)";
       return;
     }
 
@@ -1849,12 +2234,14 @@ function handlePrimaryAction(sIdx) {
       body: JSON.stringify(payload)
     })
     .then(() => {
-      if (btn) btn.textContent = "✓ Recorded";
+      sheetLogged = true;
+      saveProgress();
+      if (btn) btn.textContent = "✓ Sent to Teacher";
       if (msgEl) {
         msgEl.style.color = "var(--right)";
-        msgEl.textContent = `✓ Recorded for ${studentName} (${totalEarned}/${totalPossible} · ${pct}%).`;
+        msgEl.textContent = `✓ Recorded for ${studentName} (${totalEarned}/${totalPossible} · ${pct}%). Full question review is shown below.`;
       }
-      toast("Score logged to Google Sheets.");
+      toast("Score logged & full overview unlocked.");
     })
     .catch(() => {
       if (btn) {
@@ -1868,6 +2255,7 @@ function handlePrimaryAction(sIdx) {
     });
   }
 
+  loadProgress();
   render();
 </script>
 </body>
