@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Literacy — Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13171d;
+      --surface-2: #191e26;
+      --border: #252b36;
+      --border-hover: #3b4454;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --accent: #f59e0b;
+      --accent-dim: rgba(245, 158, 11, 0.14);
+      --accent-text: #fbbf24;
+      --right: #10b981;
+      --right-bg: rgba(16, 185, 129, 0.11);
+      --wrong: #f43f5e;
+      --wrong-bg: rgba(244, 63, 94, 0.11);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(#1c212b 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+
+    /* Top Telemetry Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 13, 16, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .telemetry {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      display: flex;
+      gap: 14px;
+    }
+    .telemetry strong {
+      color: var(--text);
+    }
+
+    /* Section Stepper Pills */
+    .stepper {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .stepper::-webkit-scrollbar { display: none; }
+    .step-pill {
+      flex: 1;
+      min-width: 34px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+    .step-pill:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+    .step-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent-text);
+    }
+    .step-pill.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--right-bg);
+      color: var(--right);
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 28px auto 0;
+      padding: 0 16px;
+    }
+
+    /* Card Containers */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      animation: panelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro Screen */
+    .intro-kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent-text);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .intro-sub {
+      color: var(--text-dim);
+      margin: 0 0 24px;
+      max-width: 62ch;
+      font-size: 0.96rem;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .meta-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .meta-box span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--mono);
+    }
+    .meta-box strong {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .name-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .name-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+    .name-field input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: var(--sans);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .name-field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-index {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent-text);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.015em;
+    }
+    .sec-pts {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* Question Items */
+    .q-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .q-card.is-right {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.05);
+    }
+    .q-card.is-wrong {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 0.99rem;
+    }
+    .q-tag {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Choices */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+      user-select: none;
+    }
+    .choice:hover:not(.locked) {
+      border-color: var(--border-hover);
+      background: #1d232d;
+      transform: translateX(3px);
+    }
+    .choice:active:not(.locked) {
+      transform: scale(0.992);
+    }
+    .choice.picked:not(.locked) {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .choice input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .choice.ans-right {
+      border-color: var(--right) !important;
+      background: var(--right-bg) !important;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .choice.ans-wrong {
+      border-color: var(--wrong) !important;
+      background: var(--wrong-bg) !important;
+      color: #fda4af;
+      text-decoration: line-through;
+    }
+
+    /* Matching Grid */
+    .grid-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    table.grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.88rem;
+    }
+    table.grid-table th {
+      background: var(--bg);
+      color: var(--text-dim);
+      font-weight: 600;
+      padding: 11px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    table.grid-table th:first-child {
+      text-align: left;
+      padding-left: 14px;
+    }
+    table.grid-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    table.grid-table tr:last-child td { border-bottom: none; }
+    table.grid-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      padding-left: 14px;
+      width: 34%;
+    }
+    table.grid-table tr.row-ok td { background: var(--right-bg); }
+    table.grid-table tr.row-bad td { background: var(--wrong-bg); }
+    table.grid-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .row-note {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      margin-top: 4px;
+    }
+
+    .result-tag {
+      display: inline-block;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .result-tag.ok { background: var(--right-bg); color: var(--right); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .result-tag.bad { background: var(--wrong-bg); color: var(--wrong); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    /* Navigation & Action Buttons */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0d10;
+    }
+    .btn-primary:hover:not(:disabled) { background: #fbbf24; }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--border-hover); background: #222834; }
+
+    .btn-emerald {
+      background: var(--right);
+      color: #052e16;
+    }
+    .btn-emerald:hover:not(:disabled) { background: #34d399; }
+
+    .sec-score-readout {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    /* Final Summary Grid */
+    .summary-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .sum-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+    }
+    .sum-cell strong {
+      font-family: var(--mono);
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      transform: translateY(90px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 500;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .topbar, button, .toast { display: none !important; }
+      .panel, .q-card, .sum-cell { background: #fff; color: #000; border: 1px solid #ccc; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row">
+      <div class="brand"><span class="brand-dot"></span> FINLIT // PRACTICE</div>
+      <div class="telemetry">
+        <span>GRADED: <strong id="hud-count">0/9</strong></span>
+        <span>SCORE: <strong id="hud-score">0/90 (0%)</strong></span>
+      </div>
+    </div>
+    <div class="stepper" id="stepper"></div>
+  </div>
+</header>
+
+<main class="container" id="stage"></main>
+
+<script>
+  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+  const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby8T4xNXxmiNgzf611iKRcnEst3SLSbj3e_GNSXAce8lVsNFDlTowsnUyv3Vio4eDAkoQ/exec";
+
+  const quizSections = [
+    {
+      title: "Saving vs. Investing",
+      questions: [
+        {
+          id: "q1", type: "mc", points: 1,
+          text: "1. What is the main distinction between saving and investing?",
+          options: [
+            "Saving is only for buying homes, while investing is for buying everyday items.",
+            "Saving involves setting money aside for future use, while investing puts money into financial products to attempt to grow its value over time.",
+            "Saving requires high risk, whereas investing guarantees a fixed return.",
+            "Saving generates high long-term returns, while investing offers immediate interest."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q2", type: "mc", points: 1,
+          text: "2. Which of the following is considered a short-term financial goal?",
+          options: [
+            "Purchasing art supplies or a video game in the coming weeks.",
+            "Funding a post-secondary college or university education.",
+            "Saving up for a down payment on a house in ten years.",
+            "Planning for retirement thirty years in the future."
+          ],
+          correct: [0]
+        },
+        {
+          id: "q3", type: "mc", points: 1,
+          text: "3. In the 5-step budgeting process, what is the key outcome of Step 2: \"Figure out where your money is going\"?",
+          options: [
+            "Estimating total weekly or monthly salary income.",
+            "Identifying whether current expenditures are spent on essential needs or optional wants.",
+            "Choosing high-risk stock investments to balance spending.",
+            "Opening multiple registered investment accounts at a local bank."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q4", type: "mc", points: 1,
+          text: "4. What is the primary purpose of the \"jam jarring\" or envelope method of budgeting?",
+          options: [
+            "Investing in high-risk stocks at the beginning of each tax year.",
+            "Separating specific money amounts for different categories into jars, envelopes, or digital sub-accounts before spending occurs.",
+            "Earning compound interest directly from government-issued bonds.",
+            "Eliminating all discretionary entertainment expenses completely."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q5", type: "mc", points: 1,
+          text: "5. What is interest in the context of a savings account or investment?",
+          options: [
+            "A fixed penalty charge paid to the bank every month.",
+            "Money earned on top of the initial deposited amount, calculated using a specific percentage rate.",
+            "The total amount of money lost when stock prices decrease.",
+            "A tax paid directly to the government on short-term bank deposits."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q6", type: "mc", points: 1,
+          text: "6. How do investment \"products\" differ from investment \"baskets\" or accounts?",
+          options: [
+            "Investment products are the actual assets held (like GICs or mutual funds), while accounts (like TFSAs or RRSPs) act as the holding vehicles or baskets.",
+            "Investment products are always risk-free, while investment baskets are always high-risk.",
+            "Investment products are only issued by governments, while baskets are issued by retail stores.",
+            "Investment products are used exclusively for short-term purchases, while baskets are for daily budgeting."
+          ],
+          correct: [0]
+        },
+        {
+          id: "q7", type: "mc", points: 1,
+          text: "7. Which asset class is generally considered to have the highest level of risk and potential volatility?",
+          options: [
+            "Guaranteed Investment Certificates (GICs).",
+            "Government bonds.",
+            "Individual public company stocks.",
+            "High-interest savings accounts."
+          ],
+          correct: [2]
+        },
+        {
+          id: "q8", type: "mc", points: 1,
+          text: "8. What type of investment strategy is typically best suited for a short-term goal?",
+          options: [
+            "Medium-to-high risk investments such as emerging market index funds.",
+            "High-risk single stocks to maximize potential growth quickly.",
+            "Low-risk products like GICs or savings accounts to keep principal capital safe.",
+            "Long-term speculative cryptocurrency assets."
+          ],
+          correct: [2]
+        },
+        {
+          id: "q9", type: "mc", points: 1,
+          text: "9. What is a bond?",
+          options: [
+            "Ownership shares in a publicly traded corporation.",
+            "A loan made by an investor to a company or government in exchange for regular interest payments and full principal repayment at maturity.",
+            "A physical envelope used to track monthly utility expenditures.",
+            "An automatic daily transfer of funds between two checking accounts."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q10", type: "mc", points: 1,
+          text: "10. Why are higher-risk investments like mutual funds or stocks often recommended for mid- to long-term goals rather than short-term goals?",
+          options: [
+            "Mid- to long-term timelines allow sufficient time for investments to recover from temporary market fluctuations and grow over time.",
+            "Short-term goals require high volatility to generate immediate profit.",
+            "High-risk investments guarantee that you will never lose money over short periods.",
+            "Long-term goals are exempt from all banking fees and investment risks."
+          ],
+          correct: [0]
+        }
+      ]
+    },
+    {
+      title: "Currency & Exchange Rates",
+      questions: [
+        {
+          id: "q11", type: "mc", points: 1,
+          text: "11. What is currency?",
+          options: [
+            "A type of credit card used for international transactions",
+            "The official system of money used to buy and sell goods or services within a nation's economy",
+            "A fee charged by banks when converting foreign funds",
+            "A government tax placed on imported goods"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q12", type: "mc", points: 1,
+          text: "12. Which of the following currency codes correctly matches its country/region?",
+          options: [
+            "United Kingdom: EUR",
+            "Japan: JPY",
+            "South Korea: INR",
+            "Canada: USD"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q13", type: "mc", points: 1,
+          text: "13. What is an exchange rate?",
+          options: [
+            "A fixed government tax applied to all online purchases",
+            "The shipping fee added by courier services for foreign orders",
+            "The ratio at which one currency can be swapped for another nation's currency",
+            "The minimum amount of money required to buy foreign items"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q14", type: "mc", points: 1,
+          text: "14. Using the rate 1 CAD = 0.74 USD, how much is $100 CAD worth in USD?",
+          options: [
+            "$74.00 USD",
+            "$100.00 USD",
+            "$135.14 USD",
+            "$63.00 USD"
+          ],
+          correct: [0]
+        },
+        {
+          id: "q15", type: "mc", points: 1,
+          text: "15. Why do retail banks and exchange kiosks charge slightly more than central benchmark rates?",
+          options: [
+            "Because benchmark rates are illegal for consumers to use",
+            "To account for federal customs duty taxes",
+            "They add minor percentage spreads to cover operational costs and generate revenue",
+            "Retail banks only accept physical cash"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q16", type: "mc", points: 1,
+          text: "16. What is Customs Duty?",
+          options: [
+            "A standard fee charged by courier companies to pack goods",
+            "An additional government fee charged specifically on products imported from other countries",
+            "The automatic tax applied at checkout on domestic websites",
+            "A discount applied when purchasing items in bulk internationally"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q17", type: "mc", points: 1,
+          text: "17. How do handling fees differ from freight shipping charges?",
+          options: [
+            "Handling fees cover vehicle transport; shipping covers administrative labor",
+            "Handling fees cover internal labor and packaging/documentation, while shipping covers vehicle transport",
+            "Handling fees are charged by the government; shipping fees are charged by banks",
+            "There is no difference; both terms mean the exact same thing"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q18", type: "mc", points: 1,
+          text: "18. Why might a credit card statement show a higher CAD amount than expected after buying goods abroad?",
+          options: [
+            "Foreign purchases are automatically charged double sales tax",
+            "FX transaction fees (2.5%–3.0%), retail conversion spreads, and foreign processing fees",
+            "The Bank of Canada adjusts rates retroactively every month",
+            "Credit cards convert all currencies through British Pounds first"
+          ],
+          correct: [1]
+        }
+      ]
+    },
+    {
+      title: "Budgeting & Financial Well-Being",
+      questions: [
+        {
+          id: "q19", type: "mc", points: 1,
+          text: "19. What is the primary definition of a budget?",
+          options: [
+            "A contract signed with a bank to borrow money",
+            "A practical plan outlining expected income alongside projected spending and savings",
+            "A guarantee that you will never run out of money",
+            "A record of past tax filings"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q20", type: "mc", points: 1,
+          text: "20. According to the Financial Consumer Agency of Canada (FCAC), what is \"Financial Well-Being\"?",
+          options: [
+            "Earning a high income regardless of spending habits",
+            "The ability to comfortably meet expenses/needs while building resilience for setbacks and goals",
+            "Having zero expenses or mandatory bills to pay",
+            "Investing exclusively in high-risk stocks"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q21", type: "mc", points: 1,
+          text: "21. Which of the following is NOT listed as a key reason to create a budget?",
+          options: [
+            "Track spending & earning",
+            "Achieve future goals",
+            "Gain control over financial choices",
+            "Eliminate all mandatory expenses"
+          ],
+          correct: [3]
+        },
+        {
+          id: "q22", type: "mc", points: 1,
+          text: "22. What type of financial goal specifically focuses on the amount of money set aside for future needs, emergencies, or large purchases?",
+          options: [
+            "Earning Goal",
+            "Saving Goal",
+            "Investment Yield",
+            "Mandatory Expense Goal"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q23", type: "mc", points: 1,
+          text: "23. When is a budget considered \"balanced\"?",
+          options: [
+            "When total expenses exceed total income",
+            "When income is equal to or greater than total expenses",
+            "When you spend 100% of your earnings on optional items",
+            "When you have at least 5 different income sources"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q24", type: "mc", points: 1,
+          text: "24. What happens when expenses are greater than income in a budget?",
+          options: [
+            "It generates a budget surplus",
+            "It leads to an unbalanced budget and potential debt",
+            "Your savings automatically increase",
+            "Your fixed expenses are forgiven"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q25", type: "mc", points: 1,
+          text: "25. Case Study: Antonio earns $340 per month. His fixed expenses are $100 ($60 transit + $40 phone) and variable expenses are $110 ($50 food + $60 robotics class). How much surplus money does Antonio have remaining?",
+          options: [
+            "$50",
+            "$130",
+            "$210",
+            "$230"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q26", type: "mc", points: 1,
+          text: "26. Case Study: Antonio wants to save $50 for robotics parts. Based on his monthly spending ($210) and total earnings ($340), can he meet his saving goal?",
+          options: [
+            "Yes, because his leftover surplus ($130) is greater than his $50 goal",
+            "No, because his total expenses exceed his income",
+            "No, because saving goals must be equal to fixed costs",
+            "Yes, but only if he gets a second job"
+          ],
+          correct: [0]
+        },
+        {
+          id: "q27", type: "mc", points: 1,
+          text: "27. If Avery expects her main expenses to increase next month, what is an effective strategy to keep her budget balanced?",
+          options: [
+            "Keep the exact same budget and ignore the increase",
+            "Reduce flexible spending or increase work hours to boost income",
+            "Stop tracking income and expenses entirely",
+            "Increase spending on optional entertainment items"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q28", type: "mc", points: 1,
+          text: "28. True or False: A budget should be created once and left unchanged forever.",
+          options: [
+            "True",
+            "False"
+          ],
+          correct: [1]
+        }
+      ]
+    },
+    {
+      title: "Credit, Debt, & Financial Habits",
+      questions: [
+        {
+          id: "q29", type: "mc", points: 1,
+          text: "29. According to the learning tips, how should you record new concepts in your notes to improve recall?",
+          options: [
+            "Copy all text word-for-word from the slides.",
+            "Rephrase concepts in your own words using short bullet points, drawings, or diagrams.",
+            "Only write down mathematical formulas and skip vocabulary.",
+            "Avoid writing down questions so you don't get confused."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q30", type: "mc", points: 1,
+          text: "30. What is the key distinction between credit and debt?",
+          options: [
+            "Credit is money you owe; debt is your credit limit.",
+            "Credit is the ability to access funds now with an agreement to pay later, while debt is the total amount owed.",
+            "Credit and debt mean the exact same thing.",
+            "Credit applies only to mortgages, while debt applies only to credit cards."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q31", type: "mc", points: 1,
+          text: "31. In Canada, how can a credit card holder avoid paying interest charges on purchases?",
+          options: [
+            "By paying the minimum amount due each month.",
+            "By paying the full balance by the due date (typically 21 days after billing).",
+            "Credit cards never charge interest.",
+            "By making purchases only at approved stores."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q32", type: "mc", points: 1,
+          text: "32. How does interest accrue on a Line of Credit compared to a Credit Card?",
+          options: [
+            "Line of Credit interest starts accumulating immediately on the borrowed amount.",
+            "Line of Credit offers a 30-day grace period before interest starts.",
+            "Credit cards charge lower interest rates than lines of credit.",
+            "Lines of credit charge interest only at the end of the year."
+          ],
+          correct: [0]
+        },
+        {
+          id: "q33", type: "mc", points: 1,
+          text: "33. Personal Loans are typically repaid using which method?",
+          options: [
+            "Flexible payments whenever you choose.",
+            "Regular, fixed payments called installments over a set period.",
+            "A single lump-sum payment at the end of 10 years.",
+            "Automatic deductions from your tax refund."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q34", type: "cb", points: 3,
+          text: "34. Which features are typically associated with Student Credit Cards? (Select all that apply)",
+          options: [
+            "No annual fee",
+            "Lower credit limits",
+            "No minimum income requirement",
+            "Guaranteed 0% interest rate forever"
+          ],
+          correct: [0, 1, 2]
+        },
+        {
+          id: "q35", type: "grid", points: 4,
+          text: "35. Match each financial government/vocabulary term to its correct definition:",
+          rows: [
+            "Federal Government Portion (OSAP)",
+            "Provincial Government Portion (OSAP)",
+            "Credit Score",
+            "Debt"
+          ],
+          columns: [
+            "3-digit number showing repayment likelihood",
+            "Charges 0% interest on student loans",
+            "May accumulate interest based on regional rules",
+            "Total amount owed to lenders"
+          ],
+          correctGrid: [1, 2, 0, 3]
+        },
+        {
+          id: "q36", type: "mc", points: 1,
+          text: "36. What three main factors directly impact the total cost of debt?",
+          options: [
+            "Income, credit card color, and savings goals",
+            "Borrowed amount, interest rate, and repayment time",
+            "Bank location, registration fees, and employment title",
+            "Credit score, monthly rent, and tax brackets"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q37", type: "mc", points: 1,
+          text: "37. Why are 'Quick Loans' (payday lenders) considered high-risk financial options?",
+          options: [
+            "They take several months to approve.",
+            "They require extensive income checks.",
+            "They carry extremely high interest rates, making borrowing exceptionally expensive.",
+            "They are managed directly by federal government banks."
+          ],
+          correct: [2]
+        },
+        {
+          id: "q38", type: "mc", points: 1,
+          text: "38. Which borrowing tool is best suited for an urgent home repair when savings are tied up in non-liquid investments?",
+          options: [
+            "Credit Card",
+            "Line of Credit",
+            "Personal Loan (Mortgage)",
+            "Student Loan"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q39", type: "grid", points: 5,
+          text: "39. Place the 5 Budgeting Steps in their correct order:",
+          rows: [
+            "Acknowledge stress; financial choices fit you",
+            "Track spending & separate Needs vs. Wants",
+            "Calculate monthly net income streams",
+            "Set a clear savings goal & spending plan",
+            "Adjust budget as income and goals shift"
+          ],
+          columns: ["Step 1", "Step 2", "Step 3", "Step 4", "Step 5"],
+          correctGrid: [0, 1, 2, 3, 4]
+        },
+        {
+          id: "q40", type: "mc", points: 1,
+          text: "40. What happens if a borrower only pays the 'minimum payment' on a credit card balance each month?",
+          options: [
+            "The balance is cleared quickly without extra fees.",
+            "The account stays in good standing, but interest accumulates rapidly, prolonging overall repayment.",
+            "The bank waives the remaining interest.",
+            "The credit limit automatically doubles."
+          ],
+          correct: [1]
+        }
+      ]
+    },
+    {
+      title: "Canadian Government & Taxes",
+      questions: [
+        {
+          id: "q41", type: "mc", points: 1,
+          text: "41. Which level of government uses property taxes to fund local services like local police, public transit, and park maintenance?",
+          options: [
+            "Federal government",
+            "Provincial government",
+            "Municipal government",
+            "Indigenous national governance"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q42", type: "mc", points: 1,
+          text: "42. What two taxes make up Ontario's 13% Harmonized Sales Tax (HST)?",
+          options: [
+            "8% GST and 5% PST",
+            "5% GST and 8% PST",
+            "10% GST and 3% Property Tax",
+            "13% GST only"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q43", type: "cb", points: 1,
+          text: "43. Which of the following services are primary responsibilities of the Federal Government? (Select all that apply)",
+          options: [
+            "National defence and military",
+            "Money and currency",
+            "Passports and immigration",
+            "Hospitals and healthcare",
+            "Garbage and recycling collection"
+          ],
+          correct: [0, 1, 2]
+        },
+        {
+          id: "q44", type: "mc", points: 1,
+          text: "44. The Inuit Tapiriit Kanatami was formed in 1971 to represent Inuit interests regarding:",
+          options: [
+            "Property tax collection in Toronto",
+            "Land and resource ownership across 51 northern communities",
+            "Running the Royal Canadian Mounted Police (RCMP)",
+            "Fixing potholes on municipal roads"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q45", type: "mc", points: 1,
+          text: "45. In the case study, what action did Tiara take to address the issue of garbage in her local park?",
+          options: [
+            "She organized a national defence campaign",
+            "She raised property taxes",
+            "She wrote a letter to her local city councillor",
+            "She contacted the Prime Minister at Parliament Hill"
+          ],
+          correct: [2]
+        }
+      ]
+    },
+    {
+      title: "Banking, Payment Methods, & Security",
+      questions: [
+        {
+          id: "q46", type: "mc", points: 1,
+          text: "46. Which payment method represents physical currency that does not require technology or internet access?",
+          options: [
+            "Debit card",
+            "Electronic wallet",
+            "Cash",
+            "Electronic funds transfer"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q47", type: "mc", points: 1,
+          text: "47. What primary advantage does paying with cash provide for personal financial management?",
+          options: [
+            "It allows users to borrow money with interest.",
+            "It helps individuals stay within their budget and avoid overspending.",
+            "It automatically earns interest in a savings account.",
+            "It protects purchases against loss or misplaced funds."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q48", type: "mc", points: 1,
+          text: "48. What distinguishes a debit card from a credit card?",
+          options: [
+            "A debit card accesses existing funds in a bank account, while a credit card uses borrowed money.",
+            "A debit card requires an internet connection, while a credit card does not.",
+            "A credit card uses a PIN for security, while a debit card uses passwords only.",
+            "A credit card directly deducts money from a chequing account immediately."
+          ],
+          correct: [0]
+        },
+        {
+          id: "q49", type: "mc", points: 1,
+          text: "49. Which of the following numbers is commonly found on a cheque to help track the transfer of funds?",
+          options: [
+            "Personal Identification Number (PIN)",
+            "Transit number",
+            "Social Insurance Number",
+            "Wi-Fi access code"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q50", type: "mc", points: 1,
+          text: "50. How does an electronic wallet (e-wallet) process transactions at store checkout devices?",
+          options: [
+            "By printing a physical paper cheque directly from the smartphone.",
+            "By identifying stored card or account information scanned from a smartphone.",
+            "By transferring physical cash through a wireless connection.",
+            "By automatically deducting interest from a savings account."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q51", type: "mc", points: 1,
+          text: "51. What potential risk is associated with using public Wi-Fi networks for online banking transactions?",
+          options: [
+            "It automatically deletes stored passwords.",
+            "It increases transaction speed beyond regular limits.",
+            "It exposes private account information and increases security risks.",
+            "It converts debit purchases into credit card debt."
+          ],
+          correct: [2]
+        },
+        {
+          id: "q52", type: "mc", points: 1,
+          text: "52. What action should be taken immediately if suspicious activity is noticed on a bank account?",
+          options: [
+            "Share account credentials on social media for assistance.",
+            "Contact the financial institution directly.",
+            "Create a secondary budget to balance the loss.",
+            "Disable the PIN on all associated payment cards."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q53", type: "mc", points: 1,
+          text: "53. Which banking account type is specifically designed to pay interest to customers saving for financial goals?",
+          options: [
+            "Chequing account",
+            "Credit card account",
+            "E-transfer account",
+            "Savings account"
+          ],
+          correct: [3]
+        }
+      ]
+    },
+    {
+      title: "Simple vs. Compound Interest",
+      questions: [
+        {
+          id: "q54", type: "mc", points: 1,
+          text: "54. What does the term interest refer to in financial management?",
+          options: [
+            "Only the fees charged by financial institutions when borrowing money",
+            "Only the money earned when placing funds in a savings or investment account",
+            "Both the money earned on investments and the fees paid when borrowing money",
+            "The fixed penalty fee charged by banks for transferring accounts"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q55", type: "mc", points: 1,
+          text: "55. How is an interest rate typically expressed?",
+          options: [
+            "As a fixed annual dollar amount",
+            "As a percentage showing how much is earned or charged relative to the initial amount",
+            "As a variable monthly index score",
+            "As a ratio of income to total borrowed debt"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q56", type: "mc", points: 1,
+          text: "56. What is the core characteristic of simple interest?",
+          options: [
+            "It is calculated only on the initial principal amount borrowed or invested",
+            "It continually adds earned interest back into the principal every month",
+            "It automatically doubles the initial investment after a fixed period",
+            "It relies primarily on compounding frequency rather than the length of time"
+          ],
+          correct: [0]
+        },
+        {
+          id: "q57", type: "mc", points: 1,
+          text: "57. How does compound interest differ from simple interest?",
+          options: [
+            "Simple interest applies to investments, while compound interest applies only to credit",
+            "Compound interest adds earned interest back into the principal so future interest is calculated on a growing balance",
+            "Compound interest ignores the initial principal amount during calculation",
+            "Simple interest produces faster growth than compound interest over long periods"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q58", type: "mc", points: 1,
+          text: "58. Which factor causes compound interest to accelerate growth over time?",
+          options: [
+            "Decreasing the initial principal amount each period",
+            "Reinvesting earned interest so that interest accrues on prior interest",
+            "Removing compounding frequencies from the calculation",
+            "Paying ongoing fixed administrative fees"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q59", type: "mc", points: 1,
+          text: "59. What information can a financial planner provide before you save or invest?",
+          options: [
+            "Available interest rates and whether the interest is simple or compound",
+            "Applicable monthly or annual account fees",
+            "Recommended principal amounts and time frames",
+            "All of the above"
+          ],
+          correct: [3]
+        },
+        {
+          id: "q60", type: "mc", points: 1,
+          text: "60. In Ontario, which agency regulates the legal title of Financial Planner and requires planners to meet minimum education standards and follow a code of conduct?",
+          options: [
+            "The Bank of Canada",
+            "The Financial Services Regulatory Authority (FSRA)",
+            "The Ministry of Finance",
+            "The Canadian Investment Regulatory Organization"
+          ],
+          correct: [1]
+        }
+      ]
+    },
+    {
+      title: "Registered Accounts & Borrowing",
+      questions: [
+        {
+          id: "q61", type: "mc", points: 1,
+          text: "61. What is a fundamental difference between saving money in a basic savings account and investing money?",
+          options: [
+            "Investing guarantees that you will never lose your initial principal amount.",
+            "Investing generally involves higher risk, with the potential for money to grow or decline in value.",
+            "Saving allows you to earn unlimited returns without any financial limits.",
+            "Investing is only used for immediate, daily purchases rather than long-term goals."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q62", type: "mc", points: 1,
+          text: "62. When evaluating an investment, which key factor refers to the total amount of interest or profit earned over time?",
+          options: [
+            "Security",
+            "Timeline",
+            "Rate of return",
+            "Principal limit"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q63", type: "mc", points: 1,
+          text: "63. Which of the following investment options represents a high-risk product where returns depend directly on how a public company performs in the financial market?",
+          options: [
+            "Stocks",
+            "Guaranteed Investment Certificates (GICs)",
+            "Government Bonds",
+            "Traditional Savings Accounts"
+          ],
+          correct: [0]
+        },
+        {
+          id: "q64", type: "mc", points: 1,
+          text: "64. Why are Guaranteed Investment Certificates (GICs) considered low-risk investments?",
+          options: [
+            "They allow you to withdraw your money at any time without any time restrictions.",
+            "They provide high rates of return that fluctuate daily with the market.",
+            "The investor is guaranteed to get their original money back along with interest, though the money is locked for a set duration.",
+            "They are backed directly by foreign stock exchanges."
+          ],
+          correct: [2]
+        },
+        {
+          id: "q65", type: "mc", points: 1,
+          text: "65. How does an Exchange-Traded Fund (ETF) differ from purchasing individual stocks?",
+          options: [
+            "An ETF eliminates all financial risk entirely.",
+            "An ETF allows you to purchase a collection of various investments in a single transaction rather than choosing just one asset.",
+            "An ETF requires you to lock your money away until retirement age.",
+            "An ETF can only contain cash and government-issued bonds."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q66", type: "mc", points: 1,
+          text: "66. Which registered account is specifically designed to help Canadians save for a beneficiary’s future postsecondary education?",
+          options: [
+            "TFSA (Tax-Free Savings Account)",
+            "RRSP (Registered Retirement Savings Plan)",
+            "RESP (Registered Education Savings Plan)",
+            "RDSP (Registered Disability Savings Plan)"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q67", type: "mc", points: 1,
+          text: "67. What major rule applies when borrowing money using a line of credit compared to a standard credit card grace period?",
+          options: [
+            "Interest on a line of credit begins accumulating immediately once funds are withdrawn.",
+            "You cannot pay back the money owed on a line of credit until the full term ends.",
+            "Lines of credit always charge higher interest rates than standard credit cards.",
+            "You must withdraw the entire limit at once rather than borrowing small amounts."
+          ],
+          correct: [0]
+        },
+        {
+          id: "q68", type: "mc", points: 1,
+          text: "68. If a credit card holder pays off their entire bill balance before the monthly due date, what happens regarding interest charges?",
+          options: [
+            "They are charged a default processing fee instead of interest.",
+            "They will pay interest only on half of the total balance.",
+            "They will not be charged any extra interest fees on that balance.",
+            "Their interest rate automatically doubles for the next month."
+          ],
+          correct: [2]
+        },
+        {
+          id: "q69", type: "mc", points: 1,
+          text: "69. What defines simple interest in financial calculations?",
+          options: [
+            "Interest calculated on both the original principal and accumulated past interest.",
+            "Interest applied strictly to the initial principal amount only.",
+            "Interest that decreases as time passes regardless of the balance.",
+            "Interest charged exclusively on late credit card payments."
+          ],
+          correct: [1]
+        },
+        {
+          id: "q70", type: "mc", points: 1,
+          text: "70. Why can compound interest be disadvantageous when dealing with debt, such as loans or credit cards?",
+          options: [
+            "It reduces the total length of time required to pay off the debt.",
+            "It converts variable interest rates into fixed interest rates.",
+            "It calculates interest on top of accumulated interest, making the debt grow faster and harder to pay off.",
+            "It automatically cancels any late fees charged by the lending institution."
+          ],
+          correct: [2]
+        }
+      ]
+    },
+    {
+      title: "Consumer Marketing & Card Promotions",
+      questions: [
+        {
+          id: "q71", type: "mc", points: 1,
+          text: "71. Which type of media includes billboard displays, street posters, and outdoor bus shelter advertisements?",
+          options: [
+            "Print media",
+            "Broadcast media",
+            "Out-of-home media",
+            "Digital media"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q72", type: "mc", points: 1,
+          text: "72. What is an incentive in consumer marketing?",
+          options: [
+            "A mandatory tax added to the purchase price of an item",
+            "A reward offered by a company to encourage consumers to buy or use their products",
+            "A penalty fee charged when a bill is paid past the due date",
+            "A standard monthly service charge for maintaining a bank account"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q73", type: "mc", points: 1,
+          text: "73. Which option represents a want rather than a need?",
+          options: [
+            "Basic grocery items",
+            "Monthly housing rent",
+            "Tickets to a music concert",
+            "A warm winter coat for cold weather"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q74", type: "mc", points: 1,
+          text: "74. How does a loyalty program reward returning customers?",
+          options: [
+            "By automatically paying off their monthly balance",
+            "By giving points or discounts accumulated over time through repeated purchases",
+            "By eliminating all taxes on future purchases",
+            "By offering low-interest rates on personal bank loans"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q75", type: "mc", points: 1,
+          text: "75. What does Cashback refer to on a credit card offer?",
+          options: [
+            "A cash refund given only when returning defective items",
+            "Money paid upfront to open a new credit card account",
+            "A reward that returns a small percentage of total spent money as cash or credit",
+            "A fee charged whenever you withdraw money from an ATM"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q76", type: "mc", points: 1,
+          text: "76. Which of the following is a hidden risk or drawback when responding to an online-only promotion?",
+          options: [
+            "You can closely inspect the physical item before paying",
+            "You may be required to disclose personal information or pay extra shipping fees",
+            "The item is guaranteed to arrive faster than buying in-store",
+            "It eliminates the temptation to buy more items than planned"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q77", type: "mc", points: 1,
+          text: "77. What does the Annual Percentage Rate (APR) on a credit card represent?",
+          options: [
+            "The fixed dollar amount of the annual card membership fee",
+            "The total credit limit assigned to your account",
+            "The yearly cost of borrowing money, including interest charges",
+            "The percentage of cashback you earn on grocery purchases"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q78", type: "mc", points: 1,
+          text: "78. Which category of credit cards is designed specifically to help individuals with no credit history or poor credit rebuild their score by requiring a refundable cash deposit?",
+          options: [
+            "Rewards credit cards",
+            "Store retail cards",
+            "Secured credit cards",
+            "Student credit cards"
+          ],
+          correct: [2]
+        },
+        {
+          id: "q79", type: "mc", points: 1,
+          text: "79. Before making any purchase based on a promotional deal, which of the following is an essential critical thinking question to ask yourself?",
+          options: [
+            "Does this purchase come with free home delivery?",
+            "Is this a want or a need, and is it within my budget?",
+            "Will this purchase increase my credit score immediately?",
+            "How many advertising media types did the company use?"
+          ],
+          correct: [1]
+        },
+        {
+          id: "q80", type: "mc", points: 1,
+          text: "80. How do introductory 0% APR credit card promotions typically work?",
+          options: [
+            "The 0% interest rate remains active for the entire lifespan of the card account",
+            "Interest is charged at 0% for a temporary introductory period, after which a higher variable APR applies",
+            "You never have to make monthly payments during the introductory period",
+            "The card can only be used for store purchases during the first 12 months"
+          ],
+          correct: [1]
+        }
+      ]
+    }
+  ];
+
+  // App State: view = -1 (Intro), 0..8 (Sections 1..9), 9 (Final Summary)
+  let currentView = -1;
+  let studentName = "";
+  let sheetLogged = false;
+
+  // Store user answers in memory so switching sections preserves selections
+  // answers[qId] = array of selected indices (for mc/cb) OR array of col indices per row (for grid)
+  const answers = {};
+  const sectionState = quizSections.map(sec => ({
+    graded: false,
+    earned: 0,
+    possible: sec.questions.reduce((s, q) => s + q.points, 0),
+    results: {} // qId -> { correct: bool, rowHits?: [] }
+  }));
+  const totalPossible = sectionState.reduce((s, x) => s + x.possible, 0);
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  function updateHUD() {
+    const gradedCount = sectionState.filter(s => s.graded).length;
+    const totalEarned = sectionState.reduce((s, x) => s + x.earned, 0);
+    const pct = Math.round((totalEarned / totalPossible) * 100);
+
+    document.getElementById("hud-count").textContent = `${gradedCount}/${quizSections.length}`;
+    document.getElementById("hud-score").textContent = `${totalEarned}/${totalPossible} (${pct}%)`;
+
+    const stepper = document.getElementById("stepper");
+    let pills = `<button class="step-pill ${currentView === -1 ? 'active' : ''}" onclick="goView(-1)" title="Start">ID</button>`;
+    quizSections.forEach((sec, idx) => {
+      const st = sectionState[idx];
+      const cls = currentView === idx ? 'active' : (st.graded ? 'done' : '');
+      pills += `<button class="step-pill ${cls}" onclick="goView(${idx})" title="${sec.title}">0${idx + 1}</button>`;
+    });
+    pills += `<button class="step-pill ${currentView === quizSections.length ? 'active' : ''}" onclick="goView(${quizSections.length})" title="Final Summary">END</button>`;
+    stepper.innerHTML = pills;
+  }
+
+  function goView(idx) {
+    if (currentView === -1 && idx >= 0) {
+      const inp = document.getElementById("studentNameInput");
+      if (inp) studentName = inp.value.trim();
+      if (!studentName) {
+        toast("Enter your full name first.");
+        if (inp) inp.focus();
+        return;
+      }
+    }
+    currentView = idx;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    render();
+  }
+
+  function recordChoice(qId, type, optIdx, checked) {
+    if (type === "mc") {
+      answers[qId] = [optIdx];
+    } else if (type === "cb") {
+      const prev = new Set(answers[qId] || []);
+      if (checked) prev.add(optIdx);
+      else prev.delete(optIdx);
+      answers[qId] = Array.from(prev);
+    }
+    // Update visual picked state immediately
+    const labels = document.querySelectorAll(`[data-q="${qId}"]`);
+    labels.forEach(lbl => {
+      const idx = Number(lbl.dataset.opt);
+      if ((answers[qId] || []).includes(idx)) lbl.classList.add("picked");
+      else lbl.classList.remove("picked");
+    });
+  }
+
+  function recordGrid(qId, rowIdx, colIdx, totalRows) {
+    if (!answers[qId]) answers[qId] = Array(totalRows).fill(null);
+    answers[qId][rowIdx] = colIdx;
+  }
+
+  function gradeCurrentSection(sIdx) {
+    const sec = quizSections[sIdx];
+    const st = sectionState[sIdx];
+
+    // Validate all questions answered
+    for (const q of sec.questions) {
+      if (q.type === "grid") {
+        const arr = answers[q.id] || [];
+        if (arr.length < q.rows.length || arr.some(v => v === null || v === undefined)) {
+          toast(`Complete all rows in Question ${q.id.replace("q", "")} before grading.`);
+          document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+      } else {
+        const arr = answers[q.id] || [];
+        if (arr.length === 0) {
+          toast(`Answer every question in this section before grading.`);
+          document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+      }
+    }
+
+    let earned = 0;
+    sec.questions.forEach(q => {
+      if (q.type === "grid") {
+        const chosenRows = answers[q.id];
+        let rowHits = 0;
+        const rowCorrectMap = chosenRows.map((col, rIdx) => {
+          const hit = col === q.correctGrid[rIdx];
+          if (hit) rowHits++;
+          return hit;
+        });
+        earned += rowHits;
+        st.results[q.id] = {
+          correct: rowHits === q.rows.length,
+          earned: rowHits,
+          rowCorrectMap
+        };
+      } else {
+        const chosen = [...(answers[q.id] || [])].sort();
+        const key = [...q.correct].sort();
+        const ok = chosen.length === key.length && chosen.every((v, i) => v === key[i]);
+        if (ok) earned += q.points;
+        st.results[q.id] = { correct: ok, earned: ok ? q.points : 0 };
+      }
+    });
+
+    st.graded = true;
+    st.earned = earned;
+    toast(`Section 0${sIdx + 1} graded: ${earned}/${st.possible}`);
+    render();
+  }
+
+  function render() {
+    updateHUD();
+    const stage = document.getElementById("stage");
+
+    // 1. INTRO SCREEN
+    if (currentView === -1) {
+      stage.innerHTML = `
+        <div class="panel">
+          <div class="intro-kicker">Personal Finance // Practice Exam</div>
+          <h1>Financial Literacy Assessment</h1>
+          <p class="intro-sub">Work through each section one at a time. Grade each section as you finish to check your score and see right or wrong responses immediately.</p>
+          <div class="meta-strip">
+            <div class="meta-box"><span>Sections</span><strong>09</strong></div>
+            <div class="meta-box"><span>Questions</span><strong>80</strong></div>
+            <div class="meta-box"><span>Total Points</span><strong>90</strong></div>
+          </div>
+          <div class="name-field">
+            <label for="studentNameInput">STUDENT FULL NAME</label>
+            <input type="text" id="studentNameInput" value="${studentName.replace(/"/g, '"')}" placeholder="First and Last Name" />
+          </div>
+          <div class="nav-bar" style="border-top:none; padding-top:0; margin-top:0;">
+            <span></span>
+            <button class="btn-primary" onclick="goView(0)">Begin Section 01 →</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // 2. FINAL SUMMARY SCREEN
+    if (currentView === quizSections.length) {
+      const totalEarned = sectionState.reduce((s, x) => s + x.earned, 0);
+      const pct = Math.round((totalEarned / totalPossible) * 100);
+      const allGraded = sectionState.every(s => s.graded);
+
+      if (allGraded && !sheetLogged) {
+        sheetLogged = true;
+        setTimeout(() => sendToSheet(true), 250);
+      }
+
+      stage.innerHTML = `
+        <div class="panel">
+          <div class="sec-head">
+            <div>
+              <div class="sec-index">Assessment Summary</div>
+              <h2>${studentName || "Student"} — Final Results</h2>
+            </div>
+            <div class="sec-pts">${totalEarned} / ${totalPossible} (${pct}%)</div>
+          </div>
+
+          <div class="summary-list">
+            ${quizSections.map((sec, idx) => {
+              const st = sectionState[idx];
+              const status = st.graded
+                ? `<strong>${st.earned}/${st.possible}</strong> (${Math.round((st.earned / st.possible) * 100)}%)`
+                : `<span style="color:var(--accent-text);">Not graded</span>`;
+              return `
+                <div class="sum-cell" style="cursor:pointer;" onclick="goView(${idx})">
+                  <div style="color:var(--text-dim); font-family:var(--mono); font-size:0.74rem;">SECTION 0${idx + 1}</div>
+                  <div style="margin:2px 0 4px; font-weight:600;">${sec.title}</div>
+                  <div>${status}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="nav-bar">
+            <button class="btn-ghost" onclick="goView(${quizSections.length - 1})">← Back to Section 09</button>
+            <div class="nav-group">
+              <button class="btn-ghost" onclick="window.print()">Print / Save PDF</button>
+              <button class="btn-emerald" id="btn-send-sheet" onclick="sendToSheet(false)">Send Score to Teacher</button>
+            </div>
+          </div>
+          <div id="sheet-msg" style="margin-top:14px; font-family:var(--mono); font-size:0.84rem; color:var(--text-dim);"></div>
+        </div>
+      `;
+      return;
+    }
+
+    // 3. SINGLE SECTION VIEW (0..8)
+    const sIdx = currentView;
+    const sec = quizSections[sIdx];
+    const st = sectionState[sIdx];
+
+    let questionsHTML = sec.questions.map(q => {
+      const res = st.results[q.id];
+      const cardClass = st.graded ? (res.correct ? "is-right" : "is-wrong") : "";
+
+      if (q.type === "grid") {
+        const chosenRows = answers[q.id] || [];
+        return `
+          <div class="q-card ${cardClass}" id="card-${q.id}">
+            <div class="q-top">
+              <span>${q.text}</span>
+              <span class="q-tag">${q.points} PTS</span>
+            </div>
+            <div class="grid-scroll">
+              <table class="grid-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    ${q.columns.map(c => `<th>${c}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${q.rows.map((rText, rIdx) => {
+                    let rowCls = "";
+                    let note = "";
+                    if (st.graded) {
+                      const ok = res.rowCorrectMap[rIdx];
+                      rowCls = ok ? "row-ok" : "row-bad";
+                      note = ok
+                        ? `<span class="row-note" style="color:var(--right);">✓ MATCHED</span>`
+                        : `<span class="row-note" style="color:var(--wrong);">✗ ${q.columns[q.correctGrid[rIdx]]}</span>`;
+                    }
+                    return `
+                      <tr class="${rowCls}">
+                        <td>${rText}${note}</td>
+                        ${q.columns.map((_, cIdx) => `
+                          <td>
+                            <input type="radio"
+                              name="${q.id}_r${rIdx}"
+                              ${chosenRows[rIdx] === cIdx ? "checked" : ""}
+                              ${st.graded ? "disabled" : ""}
+                              onchange="recordGrid('${q.id}', ${rIdx}, ${cIdx}, ${q.rows.length})" />
+                          </td>
+                        `).join("")}
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+            ${st.graded ? `<span class="result-tag ${res.correct ? 'ok' : 'bad'}">${res.earned}/${q.points} PTS</span>` : ""}
+          </div>
+        `;
+      }
+
+      const inputType = q.type === "cb" ? "checkbox" : "radio";
+      const chosen = answers[q.id] || [];
+
+      return `
+        <div class="q-card ${cardClass}" id="card-${q.id}">
+          <div class="q-top">
+            <span>${q.text}</span>
+            <span class="q-tag">${q.points} PT${q.points > 1 ? "S" : ""}</span>
+          </div>
+          <div class="choices">
+            ${q.options.map((opt, oIdx) => {
+              const isPicked = chosen.includes(oIdx);
+              let cls = isPicked ? "picked" : "";
+              if (st.graded) {
+                cls += " locked";
+                if (q.correct.includes(oIdx)) cls += " ans-right";
+                else if (isPicked) cls += " ans-wrong";
+              }
+              return `
+                <label class="choice ${cls}" data-q="${q.id}" data-opt="${oIdx}">
+                  <input type="${inputType}"
+                    name="${q.id}"
+                    ${isPicked ? "checked" : ""}
+                    ${st.graded ? "disabled" : ""}
+                    onchange="recordChoice('${q.id}', '${inputType}', ${oIdx}, this.checked)" />
+                  <span>${opt}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+          ${st.graded ? `<span class="result-tag ${res.correct ? 'ok' : 'bad'}">${res.correct ? `✓ +${q.points}` : `✗ 0/${q.points}`}</span>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const nextLabel = sIdx < quizSections.length - 1
+      ? `Next: Section 0${sIdx + 2} →`
+      : `View Final Summary →`;
+
+    stage.innerHTML = `
+      <div class="panel">
+        <div class="sec-head">
+          <div>
+            <div class="sec-index">Section 0${sIdx + 1} of 0${quizSections.length}</div>
+            <h2>${sec.title}</h2>
+          </div>
+          <div class="sec-pts">${st.graded ? `SCORE: ${st.earned}/${st.possible}` : `${st.possible} PTS`}</div>
+        </div>
+
+        ${questionsHTML}
+
+        <div class="nav-bar">
+          <button class="btn-ghost" onclick="goView(${sIdx - 1})">← Previous</button>
+          <div class="nav-group">
+            <button class="btn-primary" ${st.graded ? "disabled" : ""} onclick="gradeCurrentSection(${sIdx})">
+              ${st.graded ? `✓ Graded (${st.earned}/${st.possible})` : "Grade Section"}
+            </button>
+            <button class="btn-ghost" onclick="goView(${sIdx + 1})">${nextLabel}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function sendToSheet(isAuto) {
+    const msgEl = document.getElementById("sheet-msg");
+    if (!studentName) {
+      toast("Enter your name on the start screen first.");
+      goView(-1);
+      return;
+    }
+    if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes("PASTE_YOUR_GOOGLE")) {
+      if (msgEl) msgEl.textContent = "Google Sheet webhook URL not set yet.";
+      return;
+    }
+
+    const totalEarned = sectionState.reduce((s, x) => s + x.earned, 0);
+    const pct = Math.round((totalEarned / totalPossible) * 100);
+    const payload = {
+      studentName,
+      totalEarned,
+      totalPossible,
+      percentage: pct
+    };
+    sectionState.forEach((s, i) => {
+      payload[`s${i}`] = s.graded ? `${s.earned}/${s.possible}` : "Ungraded";
+    });
+
+    const btn = document.getElementById("btn-send-sheet");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+    }
+    if (msgEl) msgEl.textContent = "Transmitting score to Google Sheets...";
+
+    fetch(GOOGLE_SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      if (btn) btn.textContent = "✓ Recorded";
+      if (msgEl) {
+        msgEl.style.color = "var(--right)";
+        msgEl.textContent = `✓ Recorded for ${studentName} (${totalEarned}/${totalPossible} · ${pct}%).`;
+      }
+      toast("Score logged to Google Sheets.");
+    })
+    .catch(() => {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Retry Send";
+      }
+      if (msgEl) {
+        msgEl.style.color = "var(--wrong)";
+        msgEl.textContent = "Network error — click Retry Send or save a PDF copy.";
+      }
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
