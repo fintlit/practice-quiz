@@ -46,7 +46,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(11, 13, 16, 0.9);
+      background: rgba(11, 13, 16, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
@@ -148,10 +148,12 @@
       border-radius: 14px;
       padding: 28px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      animation: panelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .panel.animate-in {
+      animation: panelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes panelIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -318,15 +320,13 @@
       cursor: pointer;
       font-size: 0.94rem;
       color: var(--text);
-      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+      transition: border-color 0.16s ease, background 0.16s ease;
       user-select: none;
     }
     .choice:hover:not(.locked) {
       border-color: var(--border-hover);
       background: #1d232d;
-      transform: translateX(3px);
     }
-    .choice:active:not(.locked) { transform: scale(0.992); }
     .choice.picked:not(.locked) {
       border-color: var(--accent);
       background: var(--accent-dim);
@@ -351,7 +351,7 @@
       text-decoration: line-through;
     }
 
-    /* Drag & Drop Association UI */
+    /* Smooth Drag & Drop Association UI */
     .dnd-hint {
       font-size: 0.8rem;
       font-family: var(--mono);
@@ -362,12 +362,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      min-height: 52px;
+      min-height: 54px;
       padding: 12px;
       background: var(--bg);
       border: 1px dashed var(--border-hover);
       border-radius: 10px;
       margin-bottom: 14px;
+      transition: border-color 0.15s ease;
     }
     .dnd-chip {
       display: inline-flex;
@@ -382,13 +383,16 @@
       font-weight: 500;
       cursor: grab;
       user-select: none;
-      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
     }
     .dnd-chip:hover:not(.locked) {
       border-color: var(--accent);
       background: #1d232d;
     }
-    .dnd-chip:active:not(.locked) { cursor: grabbing; transform: scale(0.98); }
+    .dnd-chip.dragging {
+      opacity: 0.45;
+      border-color: var(--accent);
+    }
     .dnd-chip.selected-chip {
       border-color: var(--accent);
       background: var(--accent-dim);
@@ -399,6 +403,10 @@
       font-family: var(--mono);
       color: var(--text-dim);
       font-size: 0.85rem;
+      pointer-events: none;
+    }
+    .dnd-chip span {
+      pointer-events: none;
     }
     .dnd-rows {
       display: flex;
@@ -423,19 +431,25 @@
       font-size: 0.92rem;
     }
     .dnd-slot {
-      min-height: 44px;
+      min-height: 46px;
       border: 1.5px dashed var(--border-hover);
       border-radius: 8px;
       background: var(--bg);
-      padding: 6px 10px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.86rem;
+      font-size: 0.87rem;
       color: var(--text-dim);
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
       cursor: pointer;
+    }
+    .dnd-slot * {
+      pointer-events: none;
+    }
+    .dnd-slot .slot-clear {
+      pointer-events: auto;
     }
     .dnd-slot.drag-over {
       border-color: var(--accent);
@@ -466,8 +480,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 5px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .slot-clear:hover { color: var(--wrong); border-color: var(--wrong); }
     .dnd-correction {
@@ -515,9 +530,8 @@
       border-radius: 9px;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
-    button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary { background: var(--accent); color: #0b0d10; }
@@ -672,7 +686,7 @@
 <script>
   // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
   const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycby8T4xNXxmiNgzf611iKRcnEst3SLSbj3e_GNSXAce8lVsNFDlTowsnUyv3Vio4eDAkoQ/exec";
-  const STORAGE_KEY = "finlit_quiz_progress_v2";
+  const STORAGE_KEY = "finlit_quiz_progress_v3";
 
   const quizSections = [
     {
@@ -1643,12 +1657,16 @@
     }
   ];
 
-  // App State: view = -1 (Intro), 0..8 (Sections 1..9), 9 (Final Summary)
+  // Helper to lookup any question by ID across all sections
+  const questionMap = {};
+  quizSections.forEach(sec => sec.questions.forEach(q => { questionMap[q.id] = q; }));
+
+  // App State
   let currentView = -1;
   let studentName = "";
   let sheetLogged = false;
   let showOverview = false;
-  let overviewFilter = "all"; // "all" | "wrong" | "right"
+  let overviewFilter = "all";
   let answers = {};
   let sectionState = quizSections.map(sec => ({
     graded: false,
@@ -1658,9 +1676,22 @@
   }));
   const totalPossible = sectionState.reduce((s, x) => s + x.possible, 0);
 
-  // Active drag/tap state for Association questions
-  let draggedChip = null; // { qId, colIdx }
-  let selectedChip = null; // { qId, colIdx } for click/tap-to-place accessibility
+  let draggedChip = null;
+  let selectedChip = null;
+
+  function normalizeDndArray(qId, len) {
+    const raw = answers[qId];
+    const clean = Array(len).fill(-1);
+    if (Array.isArray(raw)) {
+      for (let i = 0; i < len; i++) {
+        if (typeof raw[i] === "number" && raw[i] >= 0) {
+          clean[i] = raw[i];
+        }
+      }
+    }
+    answers[qId] = clean;
+    return clean;
+  }
 
   function loadProgress() {
     try {
@@ -1696,6 +1727,29 @@
     } catch (e) {}
   }
 
+  // Sync any visible DOM inputs into `answers` before switching sections
+  function syncCurrentSectionDOM() {
+    if (currentView < 0 || currentView >= quizSections.length) return;
+    const sec = quizSections[currentView];
+    if (sectionState[currentView].graded) return;
+
+    sec.questions.forEach(q => {
+      if (q.type === "dnd") return; // dnd updates `answers` immediately on every drop/tap
+      const allInputs = Array.from(document.querySelectorAll(`input[name="${q.id}"]`));
+      if (allInputs.length === 0) return;
+      const checkedIndices = [];
+      allInputs.forEach((inp, idx) => {
+        if (inp.checked) checkedIndices.push(idx);
+      });
+      if (checkedIndices.length > 0) {
+        answers[q.id] = checkedIndices;
+      } else {
+        delete answers[q.id];
+      }
+    });
+    saveProgress();
+  }
+
   function resetAllProgress() {
     if (!confirm("Are you sure you want to clear all saved answers and start over?")) return;
     localStorage.removeItem(STORAGE_KEY);
@@ -1712,7 +1766,7 @@
       results: {}
     }));
     toast("All progress cleared.");
-    render();
+    render(true);
   }
 
   function toast(msg) {
@@ -1756,11 +1810,13 @@
         return;
       }
     }
+    syncCurrentSectionDOM();
     selectedChip = null;
+    draggedChip = null;
     currentView = idx;
     saveProgress();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    render();
+    render(true);
   }
 
   function recordChoice(qId, type, optIdx, checked) {
@@ -1781,11 +1837,16 @@
     });
   }
 
-  // Drag & Drop + Tap-to-Place Handlers for Association Questions
+  // Smooth, Surgical Drag & Drop + Tap-to-Place Handlers (updates ONLY the single question card)
   function onChipDragStart(e, qId, colIdx) {
     draggedChip = { qId, colIdx };
+    e.currentTarget.classList.add("dragging");
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("text/plain", JSON.stringify({ qId, colIdx }));
+  }
+
+  function onChipDragEnd(e) {
+    e.currentTarget.classList.remove("dragging");
   }
 
   function onSlotDragOver(e) {
@@ -1804,9 +1865,9 @@
     if (!payload) {
       try { payload = JSON.parse(e.dataTransfer.getData("text/plain")); } catch (err) {}
     }
+    draggedChip = null;
     if (!payload || payload.qId !== qId) return;
     assignDndSlot(qId, rowIdx, payload.colIdx, totalRows);
-    draggedChip = null;
   }
 
   function onChipClick(qId, colIdx) {
@@ -1815,31 +1876,106 @@
     } else {
       selectedChip = { qId, colIdx };
     }
-    render();
+    updateDndQuestionUI(qId);
   }
 
   function onSlotClick(qId, rowIdx, totalRows) {
     if (selectedChip && selectedChip.qId === qId) {
-      assignDndSlot(qId, rowIdx, selectedChip.colIdx, totalRows);
+      const col = selectedChip.colIdx;
       selectedChip = null;
+      assignDndSlot(qId, rowIdx, col, totalRows);
     }
   }
 
   function assignDndSlot(qId, rowIdx, colIdx, totalRows) {
-    if (!answers[qId]) answers[qId] = Array(totalRows).fill(null);
-    // Remove colIdx if already used in another row so each item maps 1-to-1
-    answers[qId] = answers[qId].map(v => (v === colIdx ? null : v));
-    answers[qId][rowIdx] = colIdx;
+    const arr = normalizeDndArray(qId, totalRows);
+    // Only clear colIdx if it was already placed in a DIFFERENT slot (1-to-1 swap/move),
+    // leaving all other placed answers untouched!
+    for (let i = 0; i < totalRows; i++) {
+      if (arr[i] === colIdx) arr[i] = -1;
+    }
+    arr[rowIdx] = colIdx;
+    answers[qId] = arr;
     saveProgress();
-    render();
+    updateDndQuestionUI(qId);
   }
 
   function clearDndSlot(e, qId, rowIdx, totalRows) {
     e.stopPropagation();
-    if (!answers[qId]) answers[qId] = Array(totalRows).fill(null);
-    answers[qId][rowIdx] = null;
+    const arr = normalizeDndArray(qId, totalRows);
+    arr[rowIdx] = -1;
+    answers[qId] = arr;
     saveProgress();
-    render();
+    updateDndQuestionUI(qId);
+  }
+
+  function buildDndInnerHTML(q, st) {
+    const res = st.results[q.id];
+    const chosenRows = normalizeDndArray(q.id, q.rows.length);
+    const placedSet = new Set(chosenRows.filter(v => v >= 0));
+
+    const bankChipsHTML = q.columns.map((colText, cIdx) => {
+      if (placedSet.has(cIdx)) return "";
+      const isSel = selectedChip && selectedChip.qId === q.id && selectedChip.colIdx === cIdx;
+      return `
+        <div class="dnd-chip ${isSel ? 'selected-chip' : ''} ${st.graded ? 'locked' : ''}"
+             draggable="${!st.graded}"
+             ondragstart="onChipDragStart(event, '${q.id}', ${cIdx})"
+             ondragend="onChipDragEnd(event)"
+             onclick="${st.graded ? '' : `onChipClick('${q.id}', ${cIdx})`}">
+          <span class="dnd-grip">⋮⋮</span>
+          <span>${colText}</span>
+        </div>
+      `;
+    }).join("");
+
+    const rowsHTML = q.rows.map((rText, rIdx) => {
+      const placedCol = chosenRows[rIdx];
+      const hasItem = placedCol >= 0;
+      let slotCls = hasItem ? "filled" : "";
+      let correctionHTML = "";
+
+      if (st.graded && res) {
+        const ok = res.rowCorrectMap[rIdx];
+        slotCls = ok ? "slot-ok" : "slot-bad";
+        if (!ok) {
+          correctionHTML = `<div class="dnd-correction">✓ Correct match: ${q.columns[q.correctGrid[rIdx]]}</div>`;
+        }
+      }
+
+      return `
+        <div class="dnd-row">
+          <div class="dnd-prompt">${rText}</div>
+          <div class="dnd-slot ${slotCls}"
+               ondragover="${st.graded ? '' : 'onSlotDragOver(event)'}"
+               ondragleave="${st.graded ? '' : 'onSlotDragLeave(event)'}"
+               ondrop="${st.graded ? '' : `onSlotDrop(event, '${q.id}', ${rIdx}, ${q.rows.length})`}"
+               onclick="${st.graded ? '' : `onSlotClick('${q.id}', ${rIdx}, ${q.rows.length})`}">
+            <span>${hasItem ? q.columns[placedCol] : "Drop answer here (or tap chip, then tap slot)"}</span>
+            ${(hasItem && !st.graded) ? `<button type="button" class="slot-clear" onclick="clearDndSlot(event, '${q.id}', ${rIdx}, ${q.rows.length})">✕</button>` : ""}
+          </div>
+          ${correctionHTML}
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="q-top">
+        <span>${q.text}</span>
+        <span class="q-tag">${q.points} PTS</span>
+      </div>
+      ${!st.graded ? `<div class="dnd-hint">DRAG & DROP (OR TAP TO SELECT, THEN TAP TARGET SLOT)</div>` : ""}
+      ${!st.graded ? `<div class="dnd-bank">${bankChipsHTML || '<span style="color:var(--text-dim); font-size:0.84rem;">All items placed</span>'}</div>` : ""}
+      <div class="dnd-rows">${rowsHTML}</div>
+      ${(st.graded && res) ? `<span class="result-tag ${res.correct ? 'ok' : 'bad'}">${res.earned}/${q.points} PTS</span>` : ""}
+    `;
+  }
+
+  function updateDndQuestionUI(qId) {
+    const card = document.getElementById(`card-${qId}`);
+    const q = questionMap[qId];
+    if (!card || !q || currentView < 0 || currentView >= quizSections.length) return;
+    card.innerHTML = buildDndInnerHTML(q, sectionState[currentView]);
   }
 
   function handlePrimaryAction(sIdx) {
@@ -1849,33 +1985,31 @@
       return;
     }
 
+    syncCurrentSectionDOM();
     const sec = quizSections[sIdx];
 
-    // Validate all questions answered
     for (const q of sec.questions) {
       if (q.type === "dnd") {
-        const arr = answers[q.id] || [];
-        if (arr.length < q.rows.length || arr.some(v => v === null || v === undefined)) {
+        const arr = normalizeDndArray(q.id, q.rows.length);
+        if (arr.some(v => v < 0)) {
           toast(`Match all items in Question ${q.id.replace("q", "")} before grading.`);
           document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
       } else {
-        const checkedEls = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`));
-        if (checkedEls.length === 0) {
+        const arr = answers[q.id] || [];
+        if (arr.length === 0) {
           toast(`Answer Question ${q.id.replace("q", "")} before grading.`);
           document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
-        const allInputs = Array.from(document.querySelectorAll(`input[name="${q.id}"]`));
-        answers[q.id] = checkedEls.map(el => allInputs.indexOf(el));
       }
     }
 
     let earned = 0;
     sec.questions.forEach(q => {
       if (q.type === "dnd") {
-        const chosenRows = answers[q.id];
+        const chosenRows = normalizeDndArray(q.id, q.rows.length);
         let rowHits = 0;
         const rowCorrectMap = chosenRows.map((col, rIdx) => {
           const hit = col === q.correctGrid[rIdx];
@@ -1901,12 +2035,12 @@
     st.earned = earned;
     saveProgress();
     toast(`Section 0${sIdx + 1} graded: ${earned}/${st.possible} — Click Next to continue`);
-    render();
+    render(false);
   }
 
   function setOverviewFilter(f) {
     overviewFilter = f;
-    render();
+    render(false);
   }
 
   function renderFullOverviewHTML() {
@@ -1923,10 +2057,10 @@
         let correctAnsText = "";
 
         if (q.type === "dnd") {
-          const chosen = answers[q.id] || [];
+          const chosen = normalizeDndArray(q.id, q.rows.length);
           studentAnsText = q.rows.map((r, i) => {
             const cIdx = chosen[i];
-            const val = (cIdx !== null && cIdx !== undefined) ? q.columns[cIdx] : "—";
+            const val = cIdx >= 0 ? q.columns[cIdx] : "—";
             return `${r} → ${val}`;
           }).join(" | ");
 
@@ -1973,15 +2107,16 @@
     `;
   }
 
-  function render() {
+  function render(animate = false) {
     updateHUD();
     const stage = document.getElementById("stage");
+    const animClass = animate ? "animate-in" : "";
 
     // 1. INTRO SCREEN
     if (currentView === -1) {
       const hasSaved = Object.keys(answers).length > 0 || sectionState.some(s => s.graded);
       stage.innerHTML = `
-        <div class="panel">
+        <div class="panel ${animClass}">
           <div class="intro-kicker">Personal Finance // Practice Exam</div>
           <h1>Financial Literacy Assessment</h1>
           <p class="intro-sub">Your progress saves automatically in this browser. Work through each section one at a time—click <strong>Grade Section</strong> to check your answers, then click again to advance.</p>
@@ -2017,7 +2152,7 @@
       }
 
       stage.innerHTML = `
-        <div class="panel">
+        <div class="panel ${animClass}">
           <div class="sec-head">
             <div>
               <div class="sec-index">Assessment Summary</div>
@@ -2070,65 +2205,7 @@
       const cardClass = st.graded ? (res.correct ? "is-right" : "is-wrong") : "";
 
       if (q.type === "dnd") {
-        const chosenRows = answers[q.id] || Array(q.rows.length).fill(null);
-        const placedSet = new Set(chosenRows.filter(v => v !== null && v !== undefined));
-
-        const bankChipsHTML = q.columns.map((colText, cIdx) => {
-          if (placedSet.has(cIdx)) return "";
-          const isSel = selectedChip && selectedChip.qId === q.id && selectedChip.colIdx === cIdx;
-          return `
-            <div class="dnd-chip ${isSel ? 'selected-chip' : ''} ${st.graded ? 'locked' : ''}"
-                 draggable="${!st.graded}"
-                 ondragstart="onChipDragStart(event, '${q.id}', ${cIdx})"
-                 onclick="${st.graded ? '' : `onChipClick('${q.id}', ${cIdx})`}">
-              <span class="dnd-grip">⋮⋮</span>
-              <span>${colText}</span>
-            </div>
-          `;
-        }).join("");
-
-        const rowsHTML = q.rows.map((rText, rIdx) => {
-          const placedCol = chosenRows[rIdx];
-          const hasItem = placedCol !== null && placedCol !== undefined;
-          let slotCls = hasItem ? "filled" : "";
-          let correctionHTML = "";
-
-          if (st.graded) {
-            const ok = res.rowCorrectMap[rIdx];
-            slotCls = ok ? "slot-ok" : "slot-bad";
-            if (!ok) {
-              correctionHTML = `<div class="dnd-correction">✓ Correct match: ${q.columns[q.correctGrid[rIdx]]}</div>`;
-            }
-          }
-
-          return `
-            <div class="dnd-row">
-              <div class="dnd-prompt">${rText}</div>
-              <div class="dnd-slot ${slotCls}"
-                   ondragover="${st.graded ? '' : 'onSlotDragOver(event)'}"
-                   ondragleave="${st.graded ? '' : 'onSlotDragLeave(event)'}"
-                   ondrop="${st.graded ? '' : `onSlotDrop(event, '${q.id}', ${rIdx}, ${q.rows.length})`}"
-                   onclick="${st.graded ? '' : `onSlotClick('${q.id}', ${rIdx}, ${q.rows.length})`}">
-                <span>${hasItem ? q.columns[placedCol] : "Drop answer here (or tap chip, then tap slot)"}</span>
-                ${(hasItem && !st.graded) ? `<button type="button" class="slot-clear" onclick="clearDndSlot(event, '${q.id}', ${rIdx}, ${q.rows.length})">✕</button>` : ""}
-              </div>
-              ${correctionHTML}
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <div class="q-card ${cardClass}" id="card-${q.id}">
-            <div class="q-top">
-              <span>${q.text}</span>
-              <span class="q-tag">${q.points} PTS</span>
-            </div>
-            ${!st.graded ? `<div class="dnd-hint">DRAG & DROP (OR TAP TO SELECT, THEN TAP TARGET SLOT)</div>` : ""}
-            ${!st.graded ? `<div class="dnd-bank">${bankChipsHTML || '<span style="color:var(--text-dim); font-size:0.84rem;">All items placed</span>'}</div>` : ""}
-            <div class="dnd-rows">${rowsHTML}</div>
-            ${st.graded ? `<span class="result-tag ${res.correct ? 'ok' : 'bad'}">${res.earned}/${q.points} PTS</span>` : ""}
-          </div>
-        `;
+        return `<div class="q-card ${cardClass}" id="card-${q.id}">${buildDndInnerHTML(q, st)}</div>`;
       }
 
       const inputType = q.type === "cb" ? "checkbox" : "radio";
@@ -2172,7 +2249,7 @@
     const actionBtnClass = st.graded ? "btn-emerald" : "btn-primary";
 
     stage.innerHTML = `
-      <div class="panel">
+      <div class="panel ${animClass}">
         <div class="sec-head">
           <div>
             <div class="sec-index">Section 0${sIdx + 1} of 0${quizSections.length}</div>
@@ -2192,10 +2269,9 @@
   }
 
   function sendToSheet(isAuto) {
-    // Always reveal the full question-by-question overview when sending to teacher
     showOverview = true;
     saveProgress();
-    render();
+    render(false);
 
     const msgEl = document.getElementById("sheet-msg");
     if (!studentName) {
@@ -2256,7 +2332,7 @@
   }
 
   loadProgress();
-  render();
+  render(true);
 </script>
 </body>
 </html>
