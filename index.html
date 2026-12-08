@@ -463,13 +463,6 @@
     }
     .btn-emerald:hover:not(:disabled) { background: #34d399; }
 
-    .sec-score-readout {
-      font-family: var(--mono);
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--accent-text);
-    }
-
     /* Final Summary Grid */
     .summary-list {
       display: grid;
@@ -1479,14 +1472,12 @@
   let studentName = "";
   let sheetLogged = false;
 
-  // Store user answers in memory so switching sections preserves selections
-  // answers[qId] = array of selected indices (for mc/cb) OR array of col indices per row (for grid)
   const answers = {};
   const sectionState = quizSections.map(sec => ({
     graded: false,
     earned: 0,
     possible: sec.questions.reduce((s, q) => s + q.points, 0),
-    results: {} // qId -> { correct: bool, rowHits?: [] }
+    results: {}
   }));
   const totalPossible = sectionState.reduce((s, x) => s + x.possible, 0);
 
@@ -1540,7 +1531,6 @@
       else prev.delete(optIdx);
       answers[qId] = Array.from(prev);
     }
-    // Update visual picked state immediately
     const labels = document.querySelectorAll(`[data-q="${qId}"]`);
     labels.forEach(lbl => {
       const idx = Number(lbl.dataset.opt);
@@ -1554,26 +1544,40 @@
     answers[qId][rowIdx] = colIdx;
   }
 
-  function gradeCurrentSection(sIdx) {
-    const sec = quizSections[sIdx];
+  // Single unified button handler: grades first, then advances on the second click
+function handlePrimaryAction(sIdx) {
     const st = sectionState[sIdx];
+    if (st.graded) {
+      goView(sIdx + 1);
+      return;
+    }
 
-    // Validate all questions answered
+    const sec = quizSections[sIdx];
+
+    // Read directly from checked DOM inputs so visually selected answers always register
     for (const q of sec.questions) {
       if (q.type === "grid") {
-        const arr = answers[q.id] || [];
-        if (arr.length < q.rows.length || arr.some(v => v === null || v === undefined)) {
-          toast(`Complete all rows in Question ${q.id.replace("q", "")} before grading.`);
-          document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
-          return;
+        const rowSelections = [];
+        for (let r = 0; r < q.rows.length; r++) {
+          const checkedEl = document.querySelector(`input[name="${q.id}_r${r}"]:checked`);
+          if (!checkedEl) {
+            toast(`Complete all rows in Question ${q.id.replace("q", "")} before grading.`);
+            document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          const tdIndex = Array.from(checkedEl.closest("tr").querySelectorAll("input[type='radio']")).indexOf(checkedEl);
+          rowSelections.push(tdIndex);
         }
+        answers[q.id] = rowSelections;
       } else {
-        const arr = answers[q.id] || [];
-        if (arr.length === 0) {
-          toast(`Answer every question in this section before grading.`);
+        const checkedEls = Array.from(document.querySelectorAll(`input[name="${q.id}"]:checked`));
+        if (checkedEls.length === 0) {
+          toast(`Answer Question ${q.id.replace("q", "")} before grading.`);
           document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
+        const allInputs = Array.from(document.querySelectorAll(`input[name="${q.id}"]`));
+        answers[q.id] = checkedEls.map(el => allInputs.indexOf(el));
       }
     }
 
@@ -1604,7 +1608,7 @@
 
     st.graded = true;
     st.earned = earned;
-    toast(`Section 0${sIdx + 1} graded: ${earned}/${st.possible}`);
+    toast(`Section 0${sIdx + 1} graded: ${earned}/${st.possible} — Click Next to continue`);
     render();
   }
 
@@ -1618,7 +1622,7 @@
         <div class="panel">
           <div class="intro-kicker">Personal Finance // Practice Exam</div>
           <h1>Financial Literacy Assessment</h1>
-          <p class="intro-sub">Work through each section one at a time. Grade each section as you finish to check your score and see right or wrong responses immediately.</p>
+          <p class="intro-sub">Work through each section one at a time. Click <strong>Grade Section</strong> at the bottom to check your answers, then click again to advance.</p>
           <div class="meta-strip">
             <div class="meta-box"><span>Sections</span><strong>09</strong></div>
             <div class="meta-box"><span>Questions</span><strong>80</strong></div>
@@ -1781,9 +1785,11 @@
       `;
     }).join("");
 
-    const nextLabel = sIdx < quizSections.length - 1
-      ? `Next: Section 0${sIdx + 2} →`
-      : `View Final Summary →`;
+    // Single action button label & styling switches after grading
+    const actionBtnLabel = !st.graded
+      ? "Grade Section"
+      : (sIdx < quizSections.length - 1 ? `Next: Section 0${sIdx + 2} →` : `View Final Summary →`);
+    const actionBtnClass = st.graded ? "btn-emerald" : "btn-primary";
 
     stage.innerHTML = `
       <div class="panel">
@@ -1799,12 +1805,7 @@
 
         <div class="nav-bar">
           <button class="btn-ghost" onclick="goView(${sIdx - 1})">← Previous</button>
-          <div class="nav-group">
-            <button class="btn-primary" ${st.graded ? "disabled" : ""} onclick="gradeCurrentSection(${sIdx})">
-              ${st.graded ? `✓ Graded (${st.earned}/${st.possible})` : "Grade Section"}
-            </button>
-            <button class="btn-ghost" onclick="goView(${sIdx + 1})">${nextLabel}</button>
-          </div>
+          <button class="${actionBtnClass}" onclick="handlePrimaryAction(${sIdx})">${actionBtnLabel}</button>
         </div>
       </div>
     `;
